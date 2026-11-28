@@ -32,7 +32,7 @@ Under WSL, the first build's CMake step can take minutes while CMake searches th
 Each release's image is on Docker Hub as `userepo/knn-builder:<version>`, the newest also as `latest`. It runs as the upstream user guide starts the upstream image, on a host with the NVIDIA container toolkit and a driver for CUDA 12.9:
 
 ```sh
-docker run --gpus all -p 80:1025 userepo/knn-builder:1.4.0
+docker run --gpus all -p 80:1025 userepo/knn-builder:1.5.0
 ```
 
 The `Dockerfile` builds the service with the `gpu` feature against the conda environment of `environment.yml`, then copies the binary and the CUDA and cuVS libraries it loads onto `nvidia/cuda:12.9.2-base-ubuntu24.04`, the latest patch release of the base the upstream image uses (12.9.0); it runs as its own user, on port 1025. The release workflow builds it from the tag; to build it yourself, with BuildKit, Docker's default builder:
@@ -356,7 +356,7 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 
 - **Build:** 3 to 24% shorter, and 3 to 23% without the upstream's write (0.1 to 1.9 s of its Build).
 - **Download:** 28 to 60% of the upstream's time.
-- **Upload:** 5 to 39% longer as the columns stand: gist-960's 4.12 GB file takes 7.3 s against 5.2 s. But knn-builder's Upload includes writing the file. Against the upstream's write and upload together, it takes 0.10 s less to 0.25 s more. The laptop's tables have float indexes of 1.5 GB or more uploaded in 18 to 25% of the upstream's time; those uploads went to LocalStack on the same machine and these go to S3.
+- **Upload:** 5 to 39% longer as the columns stand: gist-960's 4.12 GB file takes 7.3 s against 5.2 s. But knn-builder's Upload includes writing the file. Against the upstream's write and upload together, it takes 0.10 s less to 0.25 s more. The laptop's tables have float indexes of 1.5 GB or more uploaded in 18 to 25% of the upstream's time; those uploads went to LocalStack on the same machine and these go to S3. These are 1.4.0's uploads; since 1.5.0 they take 28 to 47% less ("Upload parts" below).
 - **Host memory:** 43 to 48% less on float and byte inputs (5.20 GB against 10.05 GB for gist-960) and 13 to 14% less on binary.
 - **Device memory:** 0.05 GB lower on cohere-768 and gist-960 as float and byte inputs and 0.13 to 0.17 GB lower on the rest, as on the laptop.
 - **Recall:** within 0.007 of the upstream's, except sift-128 as byte in inner product, which is low on both services (0.681 and 0.604), as on the laptop.
@@ -388,6 +388,16 @@ The slower builds are the ones that ran while the host was busy. Before each fir
 | gist-960, 4.12 GB | 7.3 | 23.1 |
 | cohere-768, 3.35 GB | 6.0 | 18.8 |
 | sift-128, 0.79 GB | 1.8 | 4.7 |
+
+**Upload parts.** Since 1.5.0 an upload sends parts of 16 MiB, at least 16 at once; before, parts of 8 MiB, 8 at once on this host. S3 carries about 65 to 90 MiB/s a connection, so an upload's rate follows the requests it has in flight. On another instance of this type, the 1.4.0 image and an image of 1.5.0's code, built before the release, took turns at three single builds of each of three inputs, twice; each time is the median of the six builds:
+
+| File | 1.4.0 upload s | 1.5.0 upload s |
+| --- | --- | --- |
+| gist-960, 4.12 GB | 7.2 | 3.8 |
+| cohere-768, 3.35 GB | 6.0 | 3.3 |
+| sift-128, 0.79 GB | 1.6 | 1.2 |
+
+The upstream service's uploads of these files took 5.2, 4.5 and 1.3 s in the tables above, without its write. On this host an upload now holds up to 288 MiB of parts in memory, where it held 80 MiB, and the jobs' host peaks rose by 0.12 to 0.13 GB. The other tables of this section are 1.4.0's.
 
 #### g5.2xlarge (NVIDIA A10G)
 
@@ -463,7 +473,7 @@ The slower builds are the ones that ran while the host was busy. Before each fir
 
 - **Build:** 15 to 35% shorter, and 7 to 35% without the upstream's write (0.1 to 2.1 s of its Build).
 - **Download:** 26 to 62% of the upstream's time.
-- **Upload:** 23 to 54% longer as the columns stand (gist-960's file: 7.4 s against 5.5 s). Against the upstream's write and upload together, knn-builder's takes 0.11 s less to 0.49 s more. Each service's uploads take within 0.3 s of their times on the T4 host.
+- **Upload:** 23 to 54% longer as the columns stand (gist-960's file: 7.4 s against 5.5 s). Against the upstream's write and upload together, knn-builder's takes 0.11 s less to 0.49 s more. Each service's uploads take within 0.3 s of their times on the T4 host. These are 1.4.0's uploads; the T4 host's "Upload parts" has what 1.5.0 changed.
 - **Host memory:** 42 to 49% less on float and byte inputs (5.18 GB against 10.08 GB for gist-960) and 14 to 15% less on binary.
 - **Device memory:** 0.05 GB lower on cohere-768 and gist-960, and 0.13 to 0.17 GB lower on the rest. gist-960's peak reads at one of two levels on this host, 0.25 GB apart, on both services: 0.77 or 1.02 GB on knn-builder and 0.82 or 1.07 GB on the upstream service. The upstream's L2 median is of the higher level, and the other three gist-960 medians are of the lower. cohere-768 as byte in L2 reads at two levels as well (0.47 or 0.67 GB, and 0.56 or 0.72 GB).
 - **Recall:** within 0.011 of the upstream's, except sift-128 as byte in inner product, which is low on both services (0.708 and 0.664).
@@ -496,7 +506,7 @@ The T4 host's two speeds do not show under load here. knn-builder's L2 builds of
 | cohere-768, 3.35 GB | 5.9 | 6.5 |
 | sift-128, 0.79 GB | 1.6 | 1.8 |
 
-**Records.** The T4 host's are in `fixtures/ea7db9f/bench-cloud/` and the A10G host's in `fixtures/ea7db9f/bench-cloud-g5/`. In each, `single/` and `load/` hold each service's `run.json` (with `recall.json` for the single builds), `upload-signing/` holds the two runs of the host's signing table, and `environment.json` describes the host and the versions. `tools/README.md` gives the commands under "On real S3". `report.py` prints the tables from `single/` and from `load/`. The T4 host's tables leave out the burst's two columns, and the A10G host's the sustained jobs' two.
+**Records.** The T4 host's are in `fixtures/ea7db9f/bench-cloud/` and the A10G host's in `fixtures/ea7db9f/bench-cloud-g5/`. In each, `single/` and `load/` hold each service's `run.json` (with `recall.json` for the single builds), `upload-signing/` holds the two runs of the host's signing table, the T4 host's `upload-parts/` the four runs of its parts table, and `environment.json` describes the host and the versions. `tools/README.md` gives the commands under "On real S3". `report.py` prints the tables from `single/` and from `load/`. The T4 host's tables leave out the burst's two columns, and the A10G host's the sustained jobs' two.
 
 ## License
 

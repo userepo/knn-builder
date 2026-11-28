@@ -35,6 +35,20 @@
    "image": "userepo/knn-builder:unsigned-test",
    "image_id": "sha256:fbfdf7803f0da8275d8e446d1fc79ddffd6520763aa00e0fc442017276bf50d3",
    "note": "1.4.0's code, built before the release; unsigned/ as it is, signed/ with S3_PAYLOAD_SIGNING_ENABLED=true, which the run.py of that day did not yet record in run.json; a test tag, identified here by its id, which Docker Hub may no longer hold"
+  },
+  "upload-parts": {
+   "before": {
+    "image": "userepo/knn-builder:1.4.0",
+    "image_id": "sha256:853f84eb0323af9b19de61c302c10dc955e27025646344a7d8e2eb40896dbf0a",
+    "commit": "ff64090"
+   },
+   "after": {
+    "image": "knn-builder:new",
+    "image_id": "sha256:39e8aba9bc8cc46cccf130ef0ce3896098bfb76e8ea13f7bad930acc5999b774",
+    "commit": "104a6bc",
+    "note": "built on the host from the commit that gave uploads parts of 16 MiB, 16 in flight; 1.5.0 is that code"
+   },
+   "note": "another instance of the same type and AMI, on 2026-11-28; before-1, after-1, before-2, after-2 in that order"
   }
  },
  "s3": "a bucket in us-east-2, through the instance's role; no LocalStack",
@@ -57,6 +71,17 @@
    "sustain_seconds": 3600
   },
   "upload-signing": {
+   "phases": [
+    "single"
+   ],
+   "runs": 3,
+   "inputs": [
+    "cohere-ip-1000000x768",
+    "gist-ip-1000000x960",
+    "sift-l2-1000000x128"
+   ]
+  },
+  "upload-parts": {
    "phases": [
     "single"
    ],
@@ -92,6 +117,22 @@
   "upload-signing/signed": {
    "started": "2026-11-27T02:09:17.666053+00:00",
    "ended": "2026-11-27T02:25:13.928403+00:00"
+  },
+  "upload-parts/before-1": {
+   "started": "2026-11-28T18:43:52.406241+00:00",
+   "ended": "2026-11-28T18:56:40.320463+00:00"
+  },
+  "upload-parts/after-1": {
+   "started": "2026-11-28T18:56:41.685682+00:00",
+   "ended": "2026-11-28T19:08:58.617722+00:00"
+  },
+  "upload-parts/before-2": {
+   "started": "2026-11-28T19:08:58.736695+00:00",
+   "ended": "2026-11-28T19:22:25.360744+00:00"
+  },
+  "upload-parts/after-2": {
+   "started": "2026-11-28T19:22:25.478122+00:00",
+   "ended": "2026-11-28T19:35:27.428586+00:00"
   }
  },
  "recall": {
