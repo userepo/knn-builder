@@ -49,6 +49,19 @@
     "note": "built on the host from the commit that gave uploads parts of 16 MiB, 16 in flight; 1.5.0 is that code"
    },
    "note": "another instance of the same type and AMI, on 2026-11-28; before-1, after-1, before-2, after-2 in that order"
+  },
+  "single": {
+   "knn-builder": {
+    "image": "userepo/knn-builder:1.5.0",
+    "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
+    "commit": "0d0eb8a"
+   },
+   "upstream": {
+    "image": "opensearchstaging/remote-vector-index-builder@sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "image_id": "sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "commit": "ea7db9f"
+   },
+   "note": "single/ ran on a third instance of the same type, AMI and zone, on 2026-11-28: knn-builder's builds, then the upstream service's. single-1.4.0/, load/ and upload-signing/ are the first instance's, with the images above. knn-builder's run.json in single/ names the image by its local tag, knn-builder:dev"
   }
  },
  "s3": "a bucket in us-east-2, through the instance's role; no LocalStack",
@@ -94,11 +107,11 @@
   }
  },
  "runs": {
-  "single/knn-builder": {
+  "single-1.4.0/knn-builder": {
    "started": "2026-11-27T20:51:34.776934+00:00",
    "ended": "2026-11-27T22:34:29.423104+00:00"
   },
-  "single/upstream": {
+  "single-1.4.0/upstream": {
    "started": "2026-11-26T21:57:18.151279+00:00",
    "ended": "2026-11-26T23:50:23.671027+00:00"
   },
@@ -133,6 +146,14 @@
   "upload-parts/after-2": {
    "started": "2026-11-28T19:22:25.478122+00:00",
    "ended": "2026-11-28T19:35:27.428586+00:00"
+  },
+  "single/knn-builder": {
+   "started": "2026-11-28T22:14:58.144196+00:00",
+   "ended": "2026-11-28T23:58:08.542212+00:00"
+  },
+  "single/upstream": {
+   "started": "2026-11-28T23:58:27.128219+00:00",
+   "ended": "2026-11-29T01:51:52.559894+00:00"
   }
  },
  "recall": {
