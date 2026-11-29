@@ -8,7 +8,7 @@ use std::io::{self, BufWriter, Write};
 use std::iter;
 
 use crate::Error;
-use crate::levels::{LevelTable, NodeLevel};
+use crate::levels::LevelTable;
 
 /// `write_index_header`'s two placeholders (`impl/index_write.cpp:100`).
 const HEADER_DUMMY: i64 = 1 << 20;
@@ -32,6 +32,8 @@ const NUMERIC_FLOAT16: i32 = 1;
 const NUMERIC_INT8: i32 = 3;
 /// Bytes gathered before each write to the sink.
 const CHUNK: usize = 1 << 16;
+/// An unused neighbor slot: Faiss's -1, in little-endian bytes.
+const NO_NEIGHBOR: [u8; 4] = (-1_i32).to_le_bytes();
 
 /// The field's space type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -325,8 +327,8 @@ impl<'a> IndexFile<'a> {
         // The HNSW block.
         let probas = self.table.assign_probas();
         let cum = self.table.cum_nneighbor_per_level();
-        w.vector(probas.len(), probas.iter().map(|p| p.to_le_bytes()))?;
-        w.vector(cum.len(), cum.iter().map(|c| c.to_le_bytes()))?;
+        w.array(probas.len(), probas, f64::to_le_bytes)?;
+        w.array(cum.len(), cum, i32::to_le_bytes)?;
         w.vector(
             len,
             self.table.levels(len).map(|node| node.stored.to_le_bytes()),
@@ -339,23 +341,18 @@ impl<'a> IndexFile<'a> {
             len + 1,
             iter::once(0_u64).chain(offsets).map(u64::to_le_bytes),
         )?;
-        let degree = self.degree;
-        let neighbors = spec
-            .graph
-            .chunks_exact(spec.graph_degree)
-            .zip(self.table.levels(len))
-            .flat_map(|(row, node): (&[u32], NodeLevel)| {
-                // Every id was checked to be below the count, at most
-                // i32::MAX, so reinterpreting it is exact. Level 0 holds
-                // the first `degree` of the row.
-                let level0 = row
-                    .iter()
-                    .take(degree as usize)
-                    .map(|&id| id.cast_signed().to_le_bytes());
-                let upper = node.slots.saturating_sub(degree) as usize;
-                level0.chain(iter::repeat_n((-1_i32).to_le_bytes(), upper))
-            });
-        w.vector_u64(self.neighbor_slots, neighbors)?;
+        let degree = self.degree as usize;
+        w.bytes(&self.neighbor_slots.to_le_bytes())?;
+        let rows = spec.graph.chunks_exact(spec.graph_degree);
+        for (row, node) in rows.zip(self.table.levels(len)) {
+            // Level 0 holds the first `degree` of the row. Every id was
+            // checked to be below the count, at most i32::MAX, so
+            // reinterpreting it is exact.
+            let level0 = row.get(..degree).unwrap_or(row);
+            w.gather(level0, |id| id.cast_signed().to_le_bytes())?;
+            let upper = (node.slots as usize).saturating_sub(degree);
+            w.gather_repeated(NO_NEIGHBOR, upper)?;
+        }
         w.i32(-1)?; // entry_point
         w.i32(-1)?; // max_level
         w.i32(spec.ef_construction)?;
@@ -369,30 +366,29 @@ impl<'a> IndexFile<'a> {
             match spec.vectors {
                 Vectors::F32(values) => {
                     w.header(spec.metric.flat_fourcc(), d, n, true, metric)?;
-                    w.vector(values.len(), values.iter().map(|x| x.to_le_bytes()))?;
+                    w.array(values.len(), values, f32::to_le_bytes)?;
                 }
                 Vectors::F16(values) => {
                     w.scalar_quantizer(d, n, metric, QT_FP16, 2)?;
                     // The codes are a vector of bytes, two per value.
-                    w.vector(values.len() * 2, values.iter().map(|x| x.to_le_bytes()))?;
+                    w.array(values.len() * 2, values, u16::to_le_bytes)?;
                 }
                 Vectors::I8(values) => {
                     w.scalar_quantizer(d, n, metric, QT_8BIT_DIRECT_SIGNED, 1)?;
                     // One byte per value, shifted from -128..127 to 0..255.
-                    w.vector(
-                        values.len(),
-                        values.iter().map(|&x| [x.cast_unsigned() ^ 0x80]),
-                    )?;
+                    w.array(values.len(), values, |x| [x.cast_unsigned() ^ 0x80])?;
                 }
                 Vectors::Bits(bytes) => {
                     w.binary_header(*b"IBxF", d, code_size, n, true, metric)?;
-                    w.vector(bytes.len(), bytes.iter().map(|&b| [b]))?;
+                    // The codes are the file's bytes as they are.
+                    w.bytes(&(bytes.len() as u64).to_le_bytes())?;
+                    w.bytes(bytes)?;
                 }
             }
         }
 
         // The ID map's ids, widened to Faiss's 64-bit idx_t.
-        w.vector(len, spec.ids.iter().map(|&id| i64::from(id).to_le_bytes()))?;
+        w.array(len, spec.ids, |id| i64::from(id).to_le_bytes())?;
         w.finish(self.size)
     }
 }
@@ -444,6 +440,11 @@ fn file_size(spec: &IndexSpec<'_>, table: &LevelTable, neighbor_slots: u64) -> O
 
 /// Writes through a buffer, counting bytes, and gathers arrays into
 /// chunks so the sink sees few, large writes.
+///
+/// A slice is encoded a run at a time ([`Sink::gather`]), which compiles
+/// to a copy or a conversion of the whole run. Taken an element at a
+/// time, a vector of bytes costs about four times what a vector of
+/// floats does per byte written, and the vectors can be most of the file.
 struct Sink<W: Write> {
     out: BufWriter<W>,
     written: u64,
@@ -459,7 +460,10 @@ impl<W: Write> Sink<W> {
         }
     }
 
+    /// Writes `bytes`, after any the chunk still holds: the file is in
+    /// the order of the calls, whichever way its bytes go out.
     fn bytes(&mut self, bytes: &[u8]) -> io::Result<()> {
+        self.flush_chunk()?;
         self.out.write_all(bytes)?;
         self.written += bytes.len() as u64;
         Ok(())
@@ -532,16 +536,24 @@ impl<W: Write> Sink<W> {
         count: usize,
         items: impl IntoIterator<Item = [u8; N]>,
     ) -> io::Result<()> {
-        self.vector_u64(count as u64, items)
+        self.bytes(&(count as u64).to_le_bytes())?;
+        self.items(items)
     }
 
-    fn vector_u64<const N: usize>(
+    /// `WRITEVECTOR` of `count` elements: `values`, each encoded as `N`
+    /// bytes, a chunk at a time. The count is the file's, which for fp16
+    /// codes is in bytes.
+    fn array<T: Copy, const N: usize>(
         &mut self,
-        count: u64,
-        items: impl IntoIterator<Item = [u8; N]>,
+        count: usize,
+        values: &[T],
+        encode: impl Fn(T) -> [u8; N],
     ) -> io::Result<()> {
-        self.bytes(&count.to_le_bytes())?;
-        self.items(items)
+        self.bytes(&(count as u64).to_le_bytes())?;
+        for run in values.chunks(CHUNK / N) {
+            self.gather(run, &encode)?;
+        }
+        Ok(())
     }
 
     fn items<const N: usize>(
@@ -550,11 +562,40 @@ impl<W: Write> Sink<W> {
     ) -> io::Result<()> {
         for item in items {
             self.chunk.extend_from_slice(&item);
-            if self.chunk.len() >= CHUNK {
-                self.flush_chunk()?;
-            }
+            self.spill()?;
         }
         self.flush_chunk()
+    }
+
+    /// Appends `values` to the chunk, each encoded as `N` bytes, and
+    /// writes the chunk out once it is full: it holds a chunk and one
+    /// call's bytes at most.
+    fn gather<T: Copy, const N: usize>(
+        &mut self,
+        values: &[T],
+        encode: impl Fn(T) -> [u8; N],
+    ) -> io::Result<()> {
+        let start = self.chunk.len();
+        self.chunk.resize(start + values.len() * N, 0);
+        let (_, room) = self.chunk.split_at_mut(start);
+        for (bytes, &value) in room.as_chunks_mut::<N>().0.iter_mut().zip(values) {
+            *bytes = encode(value);
+        }
+        self.spill()
+    }
+
+    /// Appends `item` to the chunk `times` over, as [`Sink::gather`] does.
+    fn gather_repeated<const N: usize>(&mut self, item: [u8; N], times: usize) -> io::Result<()> {
+        self.chunk.extend(iter::repeat_n(item, times).flatten());
+        self.spill()
+    }
+
+    /// Writes the chunk out once it is full.
+    fn spill(&mut self) -> io::Result<()> {
+        if self.chunk.len() >= CHUNK {
+            self.flush_chunk()?;
+        }
+        Ok(())
     }
 
     fn flush_chunk(&mut self) -> io::Result<()> {
@@ -565,6 +606,7 @@ impl<W: Write> Sink<W> {
     }
 
     fn finish(mut self, expected: u64) -> io::Result<()> {
+        self.flush_chunk()?;
         self.out.flush()?;
         if self.written == expected {
             Ok(())
@@ -667,6 +709,121 @@ mod tests {
         assert_eq!(codes, [0, 127, 128, 129, 255, 133, 134, 135, 136, 137]);
         let count = &out[ids - values.len() - 8..ids - values.len()];
         assert_eq!(count, 10_u64.to_le_bytes());
+    }
+
+    /// Bytes gathered into the chunk go out before bytes written after
+    /// them, and at the end.
+    #[test]
+    fn keeps_the_order_of_gathered_and_written_bytes() {
+        let mut out = Vec::new();
+        let mut sink = super::Sink::new(&mut out);
+        sink.gather(&[1_u8, 2], |x| [x]).unwrap();
+        sink.bytes(&[3]).unwrap();
+        sink.gather_repeated([4_u8, 5], 2).unwrap();
+        sink.finish(7).unwrap();
+        assert_eq!(out, [1, 2, 3, 4, 5, 4, 5]);
+    }
+
+    /// A graph of several chunks reaches the sink a chunk or so at a time:
+    /// the writer holds no array whole.
+    #[test]
+    fn writes_the_graph_in_chunks() {
+        /// The longest write it was handed.
+        struct Longest(usize);
+        impl std::io::Write for Longest {
+            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+                self.0 = self.0.max(buf.len());
+                Ok(buf.len())
+            }
+
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        const N: usize = 40_000;
+        let graph: Vec<u32> = (0..N)
+            .flat_map(|node| (1..=4).map(move |step| u32::try_from((node + step) % N).unwrap()))
+            .collect();
+        let ids: Vec<i32> = (0..N).map(|i| i32::try_from(i).unwrap()).collect();
+        let file = IndexFile::new(IndexSpec {
+            graph: &graph,
+            ids: &ids,
+            skip_stored_vectors: true,
+            ..spec()
+        })
+        .unwrap();
+        assert!(file.size() > 8 * super::CHUNK as u64);
+        let mut longest = Longest(0);
+        file.write_to(&mut longest).unwrap();
+        assert!(longest.0 < 2 * super::CHUNK, "{}", longest.0);
+    }
+
+    /// Arrays that take several chunks and end partway through one are
+    /// whole and in order: the file ends with the codes and the ids.
+    #[test]
+    fn writes_arrays_longer_than_a_chunk() {
+        const N: usize = 9_000;
+        const DIMENSION: usize = 8;
+        // The shortest arrays, the byte codes and the ids, are 72,000
+        // bytes each.
+        const { assert!(N * DIMENSION > super::CHUNK && N * 8 > super::CHUNK) };
+        let graph: Vec<u32> = (0..N)
+            .flat_map(|node| (1..=4).map(move |step| u32::try_from((node + step) % N).unwrap()))
+            .collect();
+        let ids: Vec<i32> = (0..N).map(|i| i32::try_from(i * 3).unwrap()).collect();
+        // Periods that divide no chunk, so a run out of place would show.
+        let total = N * DIMENSION;
+        let halves: Vec<u16> = (0..65_521).cycle().take(total).collect();
+        let floats: Vec<f32> = halves.iter().map(|&x| f32::from(x) * 0.5).collect();
+        let int8s: Vec<i8> = (-125..=125).cycle().take(total).collect();
+        let bits: Vec<u8> = (0..253).cycle().take(total).collect();
+        let codes = |values: Vec<u8>, count: usize| {
+            let ids = ids.iter().flat_map(|&id| i64::from(id).to_le_bytes());
+            (count as u64)
+                .to_le_bytes()
+                .into_iter()
+                .chain(values)
+                .chain((N as u64).to_le_bytes())
+                .chain(ids)
+                .collect::<Vec<u8>>()
+        };
+        let cases = [
+            (
+                Vectors::F32(&floats),
+                codes(
+                    floats.iter().flat_map(|x| x.to_le_bytes()).collect(),
+                    floats.len(),
+                ),
+            ),
+            (
+                Vectors::F16(&halves),
+                codes(
+                    halves.iter().flat_map(|x| x.to_le_bytes()).collect(),
+                    halves.len() * 2,
+                ),
+            ),
+            (
+                Vectors::I8(&int8s),
+                codes(
+                    int8s.iter().map(|x| x.cast_unsigned() ^ 0x80).collect(),
+                    int8s.len(),
+                ),
+            ),
+            (Vectors::Bits(&bits), codes(bits.clone(), bits.len())),
+        ];
+        for (vectors, tail) in cases {
+            let binary = matches!(vectors, Vectors::Bits(_));
+            let out = bytes(IndexSpec {
+                dimension: if binary { DIMENSION * 8 } else { DIMENSION },
+                metric: if binary { Metric::Hamming } else { Metric::L2 },
+                graph: &graph,
+                vectors,
+                ids: &ids,
+                ..spec()
+            });
+            assert!(out.ends_with(&tail), "{vectors:?}");
+        }
     }
 
     /// Five binary vectors of 16 bits and a graph of `degree`.

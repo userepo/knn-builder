@@ -156,3 +156,10 @@ The upstream service ran its two workers through every phase without the crash i
 - `environment.json`: the host and the versions.
 
 The hour of sustained jobs was not run on this host. The `gpu.csv` samples, the metrics pages and the services' logs are left out.
+
+`ea7db9f/write-bench/` holds the README's times of the writer alone: what `knn-write`'s `write_bench` example printed, on the laptop under WSL2 (Ubuntu 24.04, kernel 6.18.33.2, Rust 1.100.0), on 2026-11-28. No service, GPU or S3 takes part.
+
+- `v1.5.0.md`: the example built with `v1.5.0`'s `crates/knn-write/src/write.rs`, which takes the file's arrays an element at a time.
+- `blocks.md`: the example built at the commit that adds this directory, whose writer encodes them a block at a time.
+
+Both runs label the file without vectors "graph alone"; the example now prints "graph and ids alone", as the README names it.

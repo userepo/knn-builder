@@ -327,6 +327,16 @@ cargo run --release -p knn-store --example upload_bench -- my-bench-bucket probe
 python tools/bench/upload_boto3.py my-bench-bucket probe/boto3.bin 4096 8,16,32,50 8,16 3
 ```
 
+### The writer alone
+
+`knn-write`'s `write_bench` example times the writer with no GPU and no S3. It writes a float, a byte and a binary index of 1M vectors, and the graph and ids alone, to a sink that drops the bytes and to one that copies them into parts of 16 MiB, and prints the best of five as a table. The dimension is 768 unless given.
+
+```sh
+cargo run --release -p knn-write --example write_bench
+```
+
+It times the writer it is built with. The README's 1.5.0 times are of the example built with `v1.5.0`'s `crates/knn-write/src/write.rs` in place of the present one; the writer's API is the same in both.
+
 ### The projection
 
 `--project` sends every build with `project_link_to_base_layer` true, and `--fetch-runs N` keeps the files of the first N single runs rather than the first alone. Each record of the single phase then carries the projection from the service's DEBUG log: whether it ran (or skipped a connected graph, or promoted too few), the share of the nodes reachable before it, the nodes it promoted, the links it added, and its milliseconds. `bench/projection.py` scores each kept file, its level-0 components (`components.py` in the oracle's image) and knn-inspect recall as the mean over five seeds of random entry points, recall@10 at the file's own search settings and recall@100 at ef_search 600 from 32 entry points, into `projection.json` beside `run.json`, and prints a table by input of the mean and range over the builds of each run; `--delete-files` removes each file once scored, `--summary` writes the table's figures as JSON. On the `clustered` set, with and without the projection on each service:

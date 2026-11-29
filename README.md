@@ -416,6 +416,17 @@ The single builds in the tables above agree for float files: knn-builder's uploa
 - **Why:** an upload now hardly waits for its parts to go out. What is left is the writer's own time and about 0.3 s at the end, for the last parts and the completion. The writer writes float files at 870 to 1,120 MiB/s, and byte and binary files at 490 to 580 MiB/s. With the 0.3 s counted, float files of 1.8 GB or more now go up at 850 to 1,000 MiB/s, and byte and binary files at 360 to 430 MiB/s. Under 1.4.0 those float files went up at 510 to 540 MiB/s and sift-128's at 470 MiB/s, held there by the transfer; byte and binary files were slower than that already.
 - **Memory:** on this host an upload now holds up to 288 MiB of parts, where it held 80 MiB. The jobs' host peaks rose by 0.12 to 0.13 GB in the comparison above, and by up to 0.05 GB on float inputs between the two rounds of single builds.
 
+**The writer.** In 1.5.0 the writer sets an upload's pace, and it is slowest on byte and binary files. After 1.5.0 it encodes the file's arrays a block at a time, where it took them an element at a time. The files are the same. This is the writer alone on the laptop, under WSL2, with no upload: an index of 1M vectors of 768 dimensions and a graph of degree 64, written into parts of 16 MiB that are then dropped. Each time is the best of five:
+
+| File | 1.5.0 s | After s |
+| --- | --- | --- |
+| float, 3,197 MiB | 0.60 | 0.38 |
+| byte, 1,000 MiB | 0.47 | 0.14 |
+| binary, 359 MiB | 0.14 | 0.06 |
+| graph and ids alone, 267 MiB | 0.09 | 0.05 |
+
+With the bytes dropped and not copied into parts, the byte file takes 0.08 s where it took 0.42 s, and the float file 0.22 s where it took 0.47 s. No upload has been measured with this writer: every other figure of this section is of 1.5.0 or 1.4.0. `knn-write`'s `write_bench` example prints the times (`tools/README.md`, "The writer alone"), and `fixtures/ea7db9f/write-bench/` holds the two runs.
+
 The load tables of this section are 1.4.0's.
 
 #### g5.2xlarge (NVIDIA A10G)
