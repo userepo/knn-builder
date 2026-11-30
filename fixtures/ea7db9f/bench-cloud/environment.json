@@ -50,6 +50,20 @@
    },
    "note": "another instance of the same type and AMI, on 2026-11-28; before-1, after-1, before-2, after-2 in that order"
   },
+  "writer": {
+   "before": {
+    "image": "userepo/knn-builder:1.5.0",
+    "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
+    "commit": "0d0eb8a"
+   },
+   "after": {
+    "image": "knn-builder:new",
+    "image_id": "sha256:30dbf49e34a00971ed0139ab8f37a10a80ba5a4dff3bee5a1631b9c19ba4fbdc",
+    "commit": "f27ac03",
+    "note": "built on the host from the commit whose writer encodes the file's arrays a block at a time; the A10G host's image of the same commit has another id, each host having built its own"
+   },
+   "note": "a fourth instance of the same type, AMI and zone, on 2026-11-29, running tools/bench at f27ac03; before-1, after-1, before-2, after-2 in that order"
+  },
   "single": {
    "knn-builder": {
     "image": "userepo/knn-builder:1.5.0",
@@ -104,6 +118,19 @@
     "gist-ip-1000000x960",
     "sift-l2-1000000x128"
    ]
+  },
+  "writer": {
+   "phases": [
+    "single"
+   ],
+   "runs": 3,
+   "inputs": [
+    "cohere-ip-1000000x768-byte",
+    "sift-l2-1000000x128-byte",
+    "cohere-hamming-1000000x768-binary",
+    "gist-ip-1000000x960",
+    "sift-l2-1000000x128"
+   ]
   }
  },
  "runs": {
@@ -154,6 +181,22 @@
   "single/upstream": {
    "started": "2026-11-28T23:58:27.128219+00:00",
    "ended": "2026-11-29T01:51:52.559894+00:00"
+  },
+  "writer/before-1": {
+   "started": "2026-11-29T22:52:29.680074+00:00",
+   "ended": "2026-11-29T23:12:42.130738+00:00"
+  },
+  "writer/after-1": {
+   "started": "2026-11-29T23:12:42.378431+00:00",
+   "ended": "2026-11-29T23:30:48.194585+00:00"
+  },
+  "writer/before-2": {
+   "started": "2026-11-29T23:30:48.749159+00:00",
+   "ended": "2026-11-29T23:48:43.544717+00:00"
+  },
+  "writer/after-2": {
+   "started": "2026-11-29T23:48:43.660943+00:00",
+   "ended": "2026-11-30T00:07:01.193350+00:00"
   }
  },
  "recall": {

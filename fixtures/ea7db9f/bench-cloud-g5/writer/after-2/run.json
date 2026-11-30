@@ -1,0 +1,567 @@
+{
+ "service": "knn-builder",
+ "image": "knn-builder:new",
+ "image_id": "sha256:2316546a8150e750f8474df7eb521762000f4730a0a5afaf4767283ed5147ce3",
+ "max_workers": 2,
+ "gpu": {
+  "name": "NVIDIA A10G",
+  "driver": "595.91.07",
+  "memory_mib": 23028
+ },
+ "started": "2026-11-29T19:46:03.426329+00:00",
+ "settings": {
+  "runs": 3,
+  "concurrent": 8,
+  "rounds": 5,
+  "queue": 4,
+  "sustain_seconds": 3600,
+  "burst_jobs": 48,
+  "burst_timeout_seconds": 90,
+  "burst_poll_seconds": 5,
+  "knn_timeout_seconds": 3600,
+  "knn_poll_seconds": 5,
+  "seed": 1,
+  "gpu_sample_ms": 50,
+  "project_link_to_base_layer": false,
+  "recall_check_queries": 0,
+  "recall_check_k": 10,
+  "s3_payload_signing_enabled": null,
+  "fetch_runs": 1,
+  "gpu_memory_limit_gb": 24.0,
+  "s3": {
+   "store": "s3",
+   "region": "us-east-2",
+   "endpoint": "aws"
+  }
+ },
+ "inputs": {
+  "cohere-ip-1000000x768-byte": {
+   "dir": "target/bench/inputs/cohere-ip-1000000x768-byte",
+   "data_type": "byte",
+   "space_type": "innerproduct",
+   "doc_count": 1000000,
+   "dimension": 768,
+   "skip_stored_vectors": false
+  },
+  "sift-l2-1000000x128-byte": {
+   "dir": "target/bench/inputs/sift-l2-1000000x128-byte",
+   "data_type": "byte",
+   "space_type": "l2",
+   "doc_count": 1000000,
+   "dimension": 128,
+   "skip_stored_vectors": false
+  },
+  "cohere-hamming-1000000x768-binary": {
+   "dir": "target/bench/inputs/cohere-hamming-1000000x768-binary",
+   "data_type": "binary",
+   "space_type": "hamming",
+   "doc_count": 1000000,
+   "dimension": 768,
+   "skip_stored_vectors": false
+  },
+  "gist-ip-1000000x960": {
+   "dir": "target/bench/inputs/gist-ip-1000000x960",
+   "data_type": "float",
+   "space_type": "innerproduct",
+   "doc_count": 1000000,
+   "dimension": 960,
+   "skip_stored_vectors": false
+  },
+  "sift-l2-1000000x128": {
+   "dir": "target/bench/inputs/sift-l2-1000000x128",
+   "data_type": "float",
+   "space_type": "l2",
+   "doc_count": 1000000,
+   "dimension": 128,
+   "skip_stored_vectors": false
+  }
+ },
+ "warm_up": [
+  {
+   "input": "cohere-hamming-1000000x768-binary",
+   "index": 0,
+   "job_id": "3b6e80b2d8527d2369328fd1261842943688c5458dd9928f9b791a86af07516d",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 20.983,
+   "start": "2026-11-29T19:46:29.047275+00:00",
+   "end": "2026-11-29T19:46:50.030658+00:00",
+   "host_peak_bytes": 2672775168,
+   "file_name": "vectors.faiss",
+   "phase": "default",
+   "process": 1,
+   "seconds": {
+    "download": 0.409960173,
+    "build": 19.679221625,
+    "upload": 0.780884491
+   },
+   "upload_waits": {
+    "part": 0.000363462,
+    "check": 0.0,
+    "finish": 0.405272042
+   },
+   "device_samples": 418,
+   "device_held_bytes": 271581184,
+   "device_peak_bytes": 497025024
+  },
+  {
+   "input": "cohere-ip-1000000x768-byte",
+   "index": 1,
+   "job_id": "751bf920c0b4bfc2f9c891931cd7bb9ce2dcbb79c044e653d29b6183e260fe88",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 18.11,
+   "start": "2026-11-29T19:46:50.408638+00:00",
+   "end": "2026-11-29T19:47:08.519132+00:00",
+   "host_peak_bytes": 2090319872,
+   "file_name": "vectors.faiss",
+   "phase": "default",
+   "process": 1,
+   "seconds": {
+    "download": 1.436326116,
+    "build": 14.911170569,
+    "upload": 1.53217247
+   },
+   "upload_waits": {
+    "part": 0.59994766,
+    "check": 0.0,
+    "finish": 0.393806334
+   },
+   "device_samples": 361,
+   "device_held_bytes": 273678336,
+   "device_peak_bytes": 845152256
+  },
+  {
+   "input": "gist-ip-1000000x960",
+   "index": 2,
+   "job_id": "ff0d393231089f1c708b3dce6815e752446f5afbff7fb0db950439cc333c04e9",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 28.211,
+   "start": "2026-11-29T19:47:08.891454+00:00",
+   "end": "2026-11-29T19:47:37.102516+00:00",
+   "host_peak_bytes": 5170372608,
+   "file_name": "vectors.faiss",
+   "phase": "default",
+   "process": 1,
+   "seconds": {
+    "download": 6.419759949,
+    "build": 16.187694673,
+    "upload": 5.149221475
+   },
+   "upload_waits": {
+    "part": 3.206070403,
+    "check": 0.0,
+    "finish": 0.492185159
+   },
+   "device_samples": 563,
+   "device_held_bytes": 445644800,
+   "device_peak_bytes": 1019215872
+  }
+ ],
+ "scrapes": [
+  {
+   "process": 1,
+   "file": "metrics/process-1.txt",
+   "at": "2026-11-29T19:52:36.685245+00:00"
+  }
+ ],
+ "single": [
+  {
+   "input": "cohere-hamming-1000000x768-binary",
+   "index": 5,
+   "job_id": "14d2905d01f68b64a9278d6b7a3fc0e35f69de676eb4cbf75b66892e946faee2",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 20.78,
+   "start": "2026-11-29T19:47:37.459452+00:00",
+   "end": "2026-11-29T19:47:58.239297+00:00",
+   "host_peak_bytes": 3045974016,
+   "file_name": "vectors.faiss",
+   "run": 1,
+   "process": 1,
+   "size": 376129521,
+   "seconds": {
+    "download": 0.346364423,
+    "build": 19.592731264,
+    "upload": 0.734566489
+   },
+   "upload_waits": {
+    "part": 0.035089139,
+    "check": 0.0,
+    "finish": 0.385823684
+   },
+   "device_samples": 414,
+   "device_held_bytes": 441450496,
+   "device_peak_bytes": 492830720
+  },
+  {
+   "input": "cohere-ip-1000000x768-byte",
+   "index": 6,
+   "job_id": "4dd81331d455e104235bea993a0ba898e91b12ca31c7bd61ff041a889ef59bdd",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 15.709,
+   "start": "2026-11-29T19:48:02.371040+00:00",
+   "end": "2026-11-29T19:48:18.080313+00:00",
+   "host_peak_bytes": 2056675328,
+   "file_name": "vectors.faiss",
+   "run": 1,
+   "process": 1,
+   "size": 1048129597,
+   "seconds": {
+    "download": 1.44341121,
+    "build": 12.580920601,
+    "upload": 1.552538741
+   },
+   "upload_waits": {
+    "part": 0.537693581,
+    "check": 0.0,
+    "finish": 0.442220675
+   },
+   "device_samples": 313,
+   "device_held_bytes": 441450496,
+   "device_peak_bytes": 668991488
+  },
+  {
+   "input": "gist-ip-1000000x960",
+   "index": 7,
+   "job_id": "af3d44922e1d1b36cb97a8dae1a1a22d39969a62c27d8bf55d5b48e3274cadf1",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 28.393,
+   "start": "2026-11-29T19:48:28.927062+00:00",
+   "end": "2026-11-29T19:48:57.319617+00:00",
+   "host_peak_bytes": 5129670656,
+   "file_name": "vectors.faiss",
+   "run": 1,
+   "process": 1,
+   "size": 4120129561,
+   "seconds": {
+    "download": 6.5730258379999995,
+    "build": 16.108259042,
+    "upload": 5.135849969
+   },
+   "upload_waits": {
+    "part": 3.316047746,
+    "check": 0.0,
+    "finish": 0.444999579
+   },
+   "device_samples": 565,
+   "device_held_bytes": 437256192,
+   "device_peak_bytes": 767557632
+  },
+  {
+   "input": "sift-l2-1000000x128",
+   "index": 8,
+   "job_id": "98301924ced421798b426983017e2b2a9aa7aabce22b750e0eb3b2b87357384c",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 7.458,
+   "start": "2026-11-29T19:49:38.944051+00:00",
+   "end": "2026-11-29T19:49:46.402151+00:00",
+   "host_peak_bytes": 1820872704,
+   "file_name": "vectors.faiss",
+   "run": 1,
+   "process": 1,
+   "size": 792129561,
+   "seconds": {
+    "download": 1.035359337,
+    "build": 4.948060453,
+    "upload": 1.238522547
+   },
+   "upload_waits": {
+    "part": 0.451216799,
+    "check": 0.0,
+    "finish": 0.385926784
+   },
+   "device_samples": 149,
+   "device_held_bytes": 433061888,
+   "device_peak_bytes": 394264576
+  },
+  {
+   "input": "sift-l2-1000000x128-byte",
+   "index": 9,
+   "job_id": "c4ef45cd0c427f7ac976a35fad44c06d0a991ec2554708a0ae0302ed77713e8e",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 4.432,
+   "start": "2026-11-29T19:49:54.692865+00:00",
+   "end": "2026-11-29T19:49:59.125296+00:00",
+   "host_peak_bytes": 1490624512,
+   "file_name": "vectors.faiss",
+   "run": 1,
+   "process": 1,
+   "size": 408129597,
+   "seconds": {
+    "download": 0.389923325,
+    "build": 3.011011981,
+    "upload": 0.807832235
+   },
+   "upload_waits": {
+    "part": 0.067055636,
+    "check": 0.0,
+    "finish": 0.421076938
+   },
+   "device_samples": 88,
+   "device_held_bytes": 430964736,
+   "device_peak_bytes": 392167424
+  },
+  {
+   "input": "cohere-hamming-1000000x768-binary",
+   "index": 10,
+   "job_id": "0b3db3546fa9ceda57f61dde089cb63b8a8ffa4dab2fa1f2328bf62be296cd1a",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 20.993,
+   "start": "2026-11-29T19:50:03.573771+00:00",
+   "end": "2026-11-29T19:50:24.567090+00:00",
+   "host_peak_bytes": 3073572864,
+   "file_name": "vectors.faiss",
+   "run": 2,
+   "process": 1,
+   "seconds": {
+    "download": 0.350927371,
+    "build": 19.739725458,
+    "upload": 0.773895311
+   },
+   "upload_waits": {
+    "part": 0.003688637,
+    "check": 0.0,
+    "finish": 0.418876542
+   },
+   "device_samples": 418,
+   "device_held_bytes": 426770432,
+   "device_peak_bytes": 492830720
+  },
+  {
+   "input": "cohere-ip-1000000x768-byte",
+   "index": 11,
+   "job_id": "584355298dcaf82e37f875a419697bd9a0e7a5980e6833e885f58bac36a77710",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 15.702,
+   "start": "2026-11-29T19:50:24.926485+00:00",
+   "end": "2026-11-29T19:50:40.628163+00:00",
+   "host_peak_bytes": 2135330816,
+   "file_name": "vectors.faiss",
+   "run": 2,
+   "process": 1,
+   "seconds": {
+    "download": 1.38410112,
+    "build": 12.62261654,
+    "upload": 1.5693430369999999
+   },
+   "upload_waits": {
+    "part": 0.658846176,
+    "check": 0.0,
+    "finish": 0.403921443
+   },
+   "device_samples": 314,
+   "device_held_bytes": 426770432,
+   "device_peak_bytes": 668991488
+  },
+  {
+   "input": "gist-ip-1000000x960",
+   "index": 12,
+   "job_id": "fea85adf7c13dba5e3f6a1dcb776c2f8391d0b28f0fb4eecb41962effb1e4f75",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 28.225,
+   "start": "2026-11-29T19:50:40.984744+00:00",
+   "end": "2026-11-29T19:51:09.209686+00:00",
+   "host_peak_bytes": 5223624704,
+   "file_name": "vectors.faiss",
+   "run": 2,
+   "process": 1,
+   "seconds": {
+    "download": 6.354762506,
+    "build": 16.239107575,
+    "upload": 5.129830107
+   },
+   "upload_waits": {
+    "part": 3.48989045,
+    "check": 0.0,
+    "finish": 0.455013803
+   },
+   "device_samples": 562,
+   "device_held_bytes": 422576128,
+   "device_peak_bytes": 767557632
+  },
+  {
+   "input": "sift-l2-1000000x128",
+   "index": 13,
+   "job_id": "a183eea88bf472698eb0519fe2a9823208489288fb4def94673a0ecb48fb1d05",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 5.643,
+   "start": "2026-11-29T19:51:09.597670+00:00",
+   "end": "2026-11-29T19:51:15.240301+00:00",
+   "host_peak_bytes": 1933832192,
+   "file_name": "vectors.faiss",
+   "run": 2,
+   "process": 1,
+   "seconds": {
+    "download": 0.974661904,
+    "build": 3.176165317,
+    "upload": 1.25828607
+   },
+   "upload_waits": {
+    "part": 0.36742397,
+    "check": 0.0,
+    "finish": 0.429169826
+   },
+   "device_samples": 112,
+   "device_held_bytes": 418381824,
+   "device_peak_bytes": 392167424
+  },
+  {
+   "input": "sift-l2-1000000x128-byte",
+   "index": 14,
+   "job_id": "d11dd15e0fa464254beed85197f5df3189c7480cac9425ebf20d38bcf8b7c475",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 4.438,
+   "start": "2026-11-29T19:51:15.664510+00:00",
+   "end": "2026-11-29T19:51:20.102912+00:00",
+   "host_peak_bytes": 1546457088,
+   "file_name": "vectors.faiss",
+   "run": 2,
+   "process": 1,
+   "seconds": {
+    "download": 0.38038307,
+    "build": 3.027365536,
+    "upload": 0.801850797
+   },
+   "upload_waits": {
+    "part": 0.000958021,
+    "check": 0.0,
+    "finish": 0.397863093
+   },
+   "device_samples": 88,
+   "device_held_bytes": 414187520,
+   "device_peak_bytes": 392167424
+  },
+  {
+   "input": "cohere-hamming-1000000x768-binary",
+   "index": 15,
+   "job_id": "44d63cf5d0323658b41baf7da694256546bc2534a5de5f73d84ccdc9e55bc086",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 20.989,
+   "start": "2026-11-29T19:51:20.481060+00:00",
+   "end": "2026-11-29T19:51:41.470359+00:00",
+   "host_peak_bytes": 3133808640,
+   "file_name": "vectors.faiss",
+   "run": 3,
+   "process": 1,
+   "seconds": {
+    "download": 0.35613583,
+    "build": 19.597760589,
+    "upload": 0.80878947
+   },
+   "upload_waits": {
+    "part": 0.000391817,
+    "check": 0.0,
+    "finish": 0.469299308
+   },
+   "device_samples": 418,
+   "device_held_bytes": 409993216,
+   "device_peak_bytes": 492830720
+  },
+  {
+   "input": "cohere-ip-1000000x768-byte",
+   "index": 16,
+   "job_id": "4c0e758f1d8962857e556735bd434258126bf43064cc8f5cc71c6881b5bb146f",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 15.71,
+   "start": "2026-11-29T19:51:41.834337+00:00",
+   "end": "2026-11-29T19:51:57.544394+00:00",
+   "host_peak_bytes": 2190766080,
+   "file_name": "vectors.faiss",
+   "run": 3,
+   "process": 1,
+   "seconds": {
+    "download": 1.41390769,
+    "build": 12.603180143,
+    "upload": 1.588476652
+   },
+   "upload_waits": {
+    "part": 0.546593787,
+    "check": 0.0,
+    "finish": 0.437975534
+   },
+   "device_samples": 314,
+   "device_held_bytes": 409993216,
+   "device_peak_bytes": 668991488
+  },
+  {
+   "input": "gist-ip-1000000x960",
+   "index": 17,
+   "job_id": "9d121e15f5d9fb5dd76df603a619b37709a35d8b76d099c2e21f6e88a11e174a",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 27.784,
+   "start": "2026-11-29T19:51:57.902124+00:00",
+   "end": "2026-11-29T19:52:25.686478+00:00",
+   "host_peak_bytes": 5264232448,
+   "file_name": "vectors.faiss",
+   "run": 3,
+   "process": 1,
+   "seconds": {
+    "download": 6.271192604,
+    "build": 15.963220034,
+    "upload": 5.147603264
+   },
+   "upload_waits": {
+    "part": 3.374426689,
+    "check": 0.0,
+    "finish": 0.433450059
+   },
+   "device_samples": 553,
+   "device_held_bytes": 405798912,
+   "device_peak_bytes": 769654784
+  },
+  {
+   "input": "sift-l2-1000000x128",
+   "index": 18,
+   "job_id": "4cee22a43d51a3c27c2ef8f3dd4ff926159f81bf6f522d2473b74b82e33e0b9b",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 5.642,
+   "start": "2026-11-29T19:52:26.050158+00:00",
+   "end": "2026-11-29T19:52:31.692147+00:00",
+   "host_peak_bytes": 1936248832,
+   "file_name": "vectors.faiss",
+   "run": 3,
+   "process": 1,
+   "seconds": {
+    "download": 1.028665392,
+    "build": 3.172031151,
+    "upload": 1.282601068
+   },
+   "upload_waits": {
+    "part": 0.423805531,
+    "check": 0.0,
+    "finish": 0.400532824
+   },
+   "device_samples": 112,
+   "device_held_bytes": 401604608,
+   "device_peak_bytes": 392167424
+  },
+  {
+   "input": "sift-l2-1000000x128-byte",
+   "index": 19,
+   "job_id": "7c0cb86112bb7eaf99829de6f622e27d0ae781e4f6dd14677471fc6c9f548eba",
+   "task_status": "COMPLETED_INDEX_BUILD",
+   "wall_seconds": 4.438,
+   "start": "2026-11-29T19:52:32.056148+00:00",
+   "end": "2026-11-29T19:52:36.494304+00:00",
+   "host_peak_bytes": 1552318464,
+   "file_name": "vectors.faiss",
+   "run": 3,
+   "process": 1,
+   "seconds": {
+    "download": 0.382898647,
+    "build": 3.020647485,
+    "upload": 0.815691828
+   },
+   "upload_waits": {
+    "part": 0.055288283,
+    "check": 0.0,
+    "finish": 0.436122287
+   },
+   "device_samples": 89,
+   "device_held_bytes": 397410304,
+   "device_peak_bytes": 392167424
+  }
+ ],
+ "service_starts": [
+  "2026-11-29T19:46:04.242968+00:00"
+ ],
+ "ended": "2026-11-29T19:52:47.396870+00:00"
+}

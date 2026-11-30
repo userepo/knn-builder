@@ -19,7 +19,7 @@
    "libcuvs": "26.08.01",
    "cuda": "12.9",
    "max_workers": "2, read and ignored: one build at a time on the GPU, the next job downloading and the last uploading meanwhile",
-   "note": "pulled from Docker Hub and tagged knn-builder:dev on the host, the image the run.json files name"
+   "note": "pulled from Docker Hub and tagged knn-builder:dev on the host, the image the run.json files of single-1.4.0/, load/ and upload-signing/ name"
   },
   "upstream": {
    "image": "opensearchstaging/remote-vector-index-builder@sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
@@ -35,6 +35,33 @@
   "upload-signing": {
    "image": "userepo/knn-builder:1.4.0",
    "note": "the release's image: unsigned/ as it is, signed/ with S3_PAYLOAD_SIGNING_ENABLED=true, which each run.json records as s3_payload_signing_enabled"
+  },
+  "writer": {
+   "before": {
+    "image": "userepo/knn-builder:1.5.0",
+    "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
+    "commit": "0d0eb8a"
+   },
+   "after": {
+    "image": "knn-builder:new",
+    "image_id": "sha256:2316546a8150e750f8474df7eb521762000f4730a0a5afaf4767283ed5147ce3",
+    "commit": "f27ac03",
+    "note": "built on the host from the commit whose writer encodes the file's arrays a block at a time"
+   },
+   "note": "another instance of the same type, AMI and zone, on 2026-11-29; before-1, after-1, before-2, after-2 in that order"
+  },
+  "single": {
+   "knn-builder": {
+    "image": "userepo/knn-builder:1.5.0",
+    "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
+    "commit": "0d0eb8a"
+   },
+   "upstream": {
+    "image": "opensearchstaging/remote-vector-index-builder@sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "image_id": "sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "commit": "ea7db9f"
+   },
+   "note": "single/ ran on the writer's instance, after writer/: knn-builder's builds, then the upstream service's. single-1.4.0/, load/ and upload-signing/ are the first instance's, with the images above. knn-builder's run.json in single/ names the image by its local tag, knn-builder:dev"
   }
  },
  "s3": "a bucket in us-east-2, through the instance's role; no LocalStack",
@@ -66,14 +93,27 @@
     "gist-ip-1000000x960",
     "sift-l2-1000000x128"
    ]
+  },
+  "writer": {
+   "phases": [
+    "single"
+   ],
+   "runs": 3,
+   "inputs": [
+    "cohere-ip-1000000x768-byte",
+    "sift-l2-1000000x128-byte",
+    "cohere-hamming-1000000x768-binary",
+    "gist-ip-1000000x960",
+    "sift-l2-1000000x128"
+   ]
   }
  },
  "runs": {
-  "single/knn-builder": {
+  "single-1.4.0/knn-builder": {
    "started": "2026-11-28T02:36:32.981289+00:00",
    "ended": "2026-11-28T03:05:32.991888+00:00"
   },
-  "single/upstream": {
+  "single-1.4.0/upstream": {
    "started": "2026-11-28T03:05:35.446751+00:00",
    "ended": "2026-11-28T03:42:11.744290+00:00"
   },
@@ -92,6 +132,30 @@
   "upload-signing/signed": {
    "started": "2026-11-28T05:28:12.169673+00:00",
    "ended": "2026-11-28T05:34:11.503829+00:00"
+  },
+  "writer/before-1": {
+   "started": "2026-11-29T19:24:37.198247+00:00",
+   "ended": "2026-11-29T19:31:48.718034+00:00"
+  },
+  "writer/after-1": {
+   "started": "2026-11-29T19:31:48.824466+00:00",
+   "ended": "2026-11-29T19:38:51.862283+00:00"
+  },
+  "writer/before-2": {
+   "started": "2026-11-29T19:38:52.013609+00:00",
+   "ended": "2026-11-29T19:46:03.322289+00:00"
+  },
+  "writer/after-2": {
+   "started": "2026-11-29T19:46:03.426329+00:00",
+   "ended": "2026-11-29T19:52:47.396870+00:00"
+  },
+  "single/knn-builder": {
+   "started": "2026-11-29T19:53:10.343972+00:00",
+   "ended": "2026-11-29T20:21:44.439986+00:00"
+  },
+  "single/upstream": {
+   "started": "2026-11-29T20:21:44.587868+00:00",
+   "ended": "2026-11-29T20:58:22.061155+00:00"
   }
  },
  "recall": {
@@ -100,5 +164,5 @@
   "k": 10,
   "seed": 1
  },
- "runner": "tools/bench of knn-builder at 1ce7ce0"
+ "runner": "tools/bench of knn-builder at 1ce7ce0; at f27ac03 for writer/ and single/"
 }
