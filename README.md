@@ -32,7 +32,7 @@ Under WSL, the first build's CMake step can take minutes while CMake searches th
 Each release's image is on Docker Hub as `userepo/knn-builder:<version>`, the newest also as `latest`. It runs as the upstream user guide starts the upstream image, on a host with the NVIDIA container toolkit and a driver for CUDA 12.9:
 
 ```sh
-docker run --gpus all -p 80:1025 userepo/knn-builder:1.5.0
+docker run --gpus all -p 80:1025 userepo/knn-builder:1.5.1
 ```
 
 The `Dockerfile` builds the service with the `gpu` feature against the conda environment of `environment.yml`, then copies the binary and the CUDA and cuVS libraries it loads onto `nvidia/cuda:12.9.2-base-ubuntu24.04`, the latest patch release of the base the upstream image uses (12.9.0); it runs as its own user, on port 1025. The release workflow builds it from the tag; to build it yourself, with BuildKit, Docker's default builder:
@@ -288,7 +288,7 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 - **Timing:** each round on its own instance of this type, all with the same AMI in the same zone.
   - The single builds in the tables ran on 1.5.0, knn-builder's and then the upstream service's, one after the other on one instance.
   - The jobs under load ran on 1.4.0, on the first instance, with that round's single builds, the upstream service's a day before knn-builder's.
-  - The writer runs ran on 1.5.0 and f27ac03, on another instance.
+  - The writer runs ran on 1.5.0 and 1.5.1's code, on another instance.
 - **No burst:** a burst job has 90 s, and on this host one build of cohere-768 in L2 (as float or as byte) or of gist-960 in L2 takes longer than that on either service.
 
 **binary**
@@ -361,7 +361,7 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 - **Download:** 30 to 60% of the upstream's time.
 - **Upload:** knn-builder's Upload includes writing the file, the upstream's does not.
   - Float files: 7 to 37% shorter as the columns stand (gist-960's 4.12 GB file: 3.9 s against 6.1 s), and 26 to 51% shorter than the upstream's write and upload together.
-  - Byte and binary files: 11 to 30% longer as the columns stand, and within 0.07 s of the upstream's write and upload together. 1.5.0 did not shorten these uploads ("Upload parts" below); the block writer does ("The writer on S3" below).
+  - Byte and binary files: 11 to 30% longer as the columns stand, and within 0.07 s of the upstream's write and upload together. 1.5.0 did not shorten these uploads ("Upload parts" below); 1.5.1 does ("The writer on S3" below).
   - The laptop's tables have float indexes of 1.5 GB or more uploaded in 18 to 25% of the upstream's time; those uploads went to LocalStack on the same machine and these go to S3.
 - **Host memory:** 43 to 48% less on float and byte inputs (5.25 GB against 10.06 GB for gist-960 in L2) and 13 to 14% less on binary.
 - **Device memory:** 0.05 GB lower on cohere-768 and gist-960 as float and byte inputs and 0.13 to 0.17 GB lower on the rest, as on the laptop.
@@ -417,9 +417,9 @@ The single builds in the tables above agree for float files: knn-builder's uploa
 - **Why:** an upload now hardly waits for its parts to go out. What is left is the writer's own time and about 0.3 s at the end, for the last parts and the completion. The writer writes float files at 870 to 1,120 MiB/s, and byte and binary files at 490 to 580 MiB/s. With the 0.3 s counted, float files of 1.8 GB or more now go up at 850 to 1,000 MiB/s, and byte and binary files at 360 to 430 MiB/s. Under 1.4.0 those float files went up at 510 to 540 MiB/s and sift-128's at 470 MiB/s, held there by the transfer; byte and binary files were slower than that already.
 - **Memory:** on this host an upload now holds up to 288 MiB of parts, where it held 80 MiB. The jobs' host peaks rose by 0.12 to 0.13 GB in the comparison above, and by up to 0.05 GB on float inputs between the two rounds of single builds.
 
-**The writer.** In 1.5.0 the writer sets an upload's pace, and it is slowest on byte and binary files. After 1.5.0 it encodes the file's arrays a block at a time, where it took them an element at a time. The files are the same. This is the writer alone on the laptop, under WSL2, with no upload: an index of 1M vectors of 768 dimensions and a graph of degree 64, written into parts of 16 MiB that are then dropped. Each time is the best of five:
+**The writer.** In 1.5.0 the writer sets an upload's pace, and it is slowest on byte and binary files. Since 1.5.1 it encodes the file's arrays a block at a time, where it took them an element at a time. The files are the same. This is the writer alone on the laptop, under WSL2, with no upload: an index of 1M vectors of 768 dimensions and a graph of degree 64, written into parts of 16 MiB that are then dropped. Each time is the best of five:
 
-| File | 1.5.0 s | After s |
+| File | 1.5.0 s | 1.5.1 s |
 | --- | --- | --- |
 | float, 3,197 MiB | 0.60 | 0.38 |
 | byte, 1,000 MiB | 0.47 | 0.14 |
@@ -428,9 +428,9 @@ The single builds in the tables above agree for float files: knn-builder's uploa
 
 With the bytes dropped and not copied into parts, the byte file takes 0.08 s where it took 0.42 s, and the float file 0.22 s where it took 0.47 s. `knn-write`'s `write_bench` example prints the times (`tools/README.md`, "The writer alone"), and `fixtures/ea7db9f/write-bench/` holds the two runs.
 
-**The writer on S3.** On another instance of this type, the 1.5.0 image and an image of the block writer's commit, f27ac03, took turns at three single builds of each of five inputs, twice. Each time is the median of the six builds:
+**The writer on S3.** On another instance of this type, the 1.5.0 image and an image of 1.5.1's code, built before the release, took turns at three single builds of each of five inputs, twice. Each time is the median of the six builds:
 
-| File | 1.5.0 upload s | Block writer upload s |
+| File | 1.5.0 upload s | 1.5.1 upload s |
 | --- | --- | --- |
 | cohere-768 as byte, 1.05 GB | 2.29 | 1.18 |
 | sift-128 as byte, 0.41 GB | 0.98 | 0.68 |
@@ -439,7 +439,7 @@ With the bytes dropped and not copied into parts, the byte file takes 0.08 s whe
 | sift-128 as float, 0.79 GB | 1.16 | 0.99 |
 
 - **Byte and binary:** 27 to 49% shorter. cohere-768's byte file goes up at 846 MiB/s, where it went up at 435 MiB/s. The upstream service's uploads of these three files took 1.91, 0.82 and 0.86 s in the tables above, without its write, so all three now go up sooner on knn-builder.
-- **Float:** 12 to 15% shorter. gist-960's file goes up at 1,160 MiB/s, where it went up at 1,020 MiB/s. The block writer waits 1.2 s in all for the upload to take its parts, where 1.5.0's waited under 0.01 s, so the transfer probably sets the pace again; that was not measured further.
+- **Float:** 12 to 15% shorter. gist-960's file goes up at 1,160 MiB/s, where it went up at 1,020 MiB/s. 1.5.1's writer waits 1.2 s in all for the upload to take its parts, where 1.5.0's waited under 0.01 s, so the transfer probably sets the pace again; that was not measured further.
 - **The end:** each upload still spends 0.30 to 0.36 s after the writer's last byte, as with 1.5.0. That is 44 to 46% of the byte and binary uploads of 0.41 GB or less.
 - **Builds and memory:** builds within 0.7 s of 1.5.0's, and host peaks within 0.07 GB.
 
@@ -527,7 +527,7 @@ The load tables of this section are 1.4.0's.
 - **Upload:** knn-builder's Upload includes writing the file, the upstream's does not.
   - Float files of 1.8 GB or more: 2 to 6% shorter as the columns stand (gist-960's 4.12 GB file: 5.2 s against 5.4 s), and 25 to 32% shorter than the upstream's write and upload together.
   - sift-128's 0.79 GB float file: 4 to 5% longer as the columns stand, and 16 to 17% shorter than the upstream's write and upload together.
-  - Byte and binary files: 7 to 50% longer as the columns stand, and from 0.09 s shorter to 0.43 s longer than the upstream's write and upload together. 1.5.0 hardly changed these uploads; the block writer shortens them ("The writer on S3" below).
+  - Byte and binary files: 7 to 50% longer as the columns stand, and from 0.09 s shorter to 0.43 s longer than the upstream's write and upload together. 1.5.0 hardly changed these uploads; 1.5.1 shortens them ("The writer on S3" below).
 - **Host memory:** 44 to 48% less on float and byte inputs (5.22 GB against 10.07 GB for gist-960) and 15% less on binary.
 - **Device memory:** 0.05 GB lower on cohere-768 and 0.13 to 0.17 GB lower on sift-128, ms-marco-384 and the binary inputs. gist-960's peak reads at more than one level on this host: 0.77 or 1.02 GB on knn-builder, and 0.82, 0.95 or 1.07 GB on the upstream service. So its medians are 0.30 GB lower in inner product (0.77 against 1.07 GB) and 0.07 GB higher in L2 (1.02 against 0.95 GB). One build of cohere-768 as float in L2 read higher on each service, and one build of cohere-768 as byte in each space read lower on knn-builder, without moving the medians.
 - **Recall:** within 0.016 of the upstream's, except two inputs. Each recall is of one build's index.
@@ -568,9 +568,9 @@ The T4 host's two speeds do not show under load here. knn-builder's L2 builds of
 | cohere-768, 3.35 GB | 5.9 | 6.5 |
 | sift-128, 0.79 GB | 1.6 | 1.8 |
 
-**The writer on S3.** On the second instance, before the single builds, the 1.5.0 image and an image of the block writer's commit, f27ac03, took turns at three single builds of each of five inputs, twice. Each time is the median of the six builds:
+**The writer on S3.** On the second instance, before the single builds, the 1.5.0 image and an image of 1.5.1's code, built before the release, took turns at three single builds of each of five inputs, twice. Each time is the median of the six builds:
 
-| File | 1.5.0 upload s | Block writer upload s |
+| File | 1.5.0 upload s | 1.5.1 upload s |
 | --- | --- | --- |
 | cohere-768 as byte, 1.05 GB | 2.63 | 1.57 |
 | sift-128 as byte, 0.41 GB | 0.96 | 0.81 |
@@ -579,7 +579,7 @@ The T4 host's two speeds do not show under load here. knn-builder's L2 builds of
 | sift-128 as float, 0.79 GB | 1.30 | 1.27 |
 
 - **Byte and binary:** 10 to 40% shorter. The upstream service's uploads of these three files took 1.70, 0.69 and 0.70 s in the tables above, without its write, so cohere-768's byte file now goes up sooner on knn-builder.
-- **Float:** within 2%. Here the transfer sets the pace, at about 760 MiB/s for gist-960. The block writer waits 3.4 s in all for the upload to take its parts, where 1.5.0's waited 1.9 s, and the upload takes the same time. On the T4 host, whose float uploads are faster, the block writer shortens them by 12 to 15%.
+- **Float:** within 2%. Here the transfer sets the pace, at about 760 MiB/s for gist-960. 1.5.1's writer waits 3.4 s in all for the upload to take its parts, where 1.5.0's waited 1.9 s, and the upload takes the same time. On the T4 host, whose float uploads are faster, 1.5.1 shortens them by 12 to 15%.
 - **The end:** each byte and binary upload now spends 0.42 to 0.43 s after the writer's last byte, where it spent 0.30 to 0.31 s, probably because more parts are still in flight when the writer is done; the cause was not measured. That is more than half of the two smaller files' uploads (0.77 and 0.81 s).
 
 **Records.** The T4 host's are in `fixtures/ea7db9f/bench-cloud/` and the A10G host's in `fixtures/ea7db9f/bench-cloud-g5/`. In each, `single/` and `load/` hold each service's `run.json` (with `recall.json` for the single builds); each host's `single/` is 1.5.0's round and its `single-1.4.0/` the first. `upload-signing/` holds the two runs of the host's signing table, the T4 host's `upload-parts/` the four runs of its parts table, each host's `writer/` the four runs of its writer table, and `environment.json` describes the host and the versions. `tools/README.md` gives the commands under "On real S3". `report.py` prints the tables from `single/` and from `load/`. The T4 host's tables leave out the burst's two columns, and the A10G host's the sustained jobs' two.

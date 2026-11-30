@@ -46,7 +46,7 @@
     "image": "knn-builder:new",
     "image_id": "sha256:2316546a8150e750f8474df7eb521762000f4730a0a5afaf4767283ed5147ce3",
     "commit": "f27ac03",
-    "note": "built on the host from the commit whose writer encodes the file's arrays a block at a time"
+    "note": "built on the host from the commit whose writer encodes the file's arrays a block at a time; 1.5.1 is that code"
    },
    "note": "another instance of the same type, AMI and zone, on 2026-11-29; before-1, after-1, before-2, after-2 in that order"
   },
