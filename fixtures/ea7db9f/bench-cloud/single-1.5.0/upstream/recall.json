@@ -1,0 +1,26 @@
+{
+ "recall": {
+  "seed": 1,
+  "k": 10
+ },
+ "inputs": {
+  "cohere-hamming-1000000x768-binary": 0.965,
+  "cohere-ip-1000000x768": 0.941,
+  "cohere-ip-1000000x768-byte": 0.951,
+  "cohere-l2-1000000x768": 0.959,
+  "cohere-l2-1000000x768-byte": 0.955,
+  "gist-ip-1000000x960": 0.938,
+  "gist-l2-1000000x960": 0.953,
+  "ms-marco-hamming-1000000x384-binary": 0.988,
+  "ms-marco-ip-1000000x384": 0.979,
+  "ms-marco-ip-1000000x384-byte": 0.987,
+  "ms-marco-l2-1000000x384": 0.98,
+  "ms-marco-l2-1000000x384-byte": 0.989,
+  "sift-hamming-1000000x128-binary": 1.0,
+  "sift-ip-1000000x128": 0.984,
+  "sift-ip-1000000x128-byte": 0.659,
+  "sift-l2-1000000x128": 0.996,
+  "sift-l2-1000000x128-byte": 0.999
+ },
+ "knn_inspect": "knn-inspect 0.18.0"
+}

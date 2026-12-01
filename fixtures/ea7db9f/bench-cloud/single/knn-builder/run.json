@@ -1,14 +1,14 @@
 {
  "service": "knn-builder",
  "image": "knn-builder:dev",
- "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
+ "image_id": "sha256:79be7a85f4856dd7cd53d4615246480b9bc5b8905ddfb50c3122b998514c3c77",
  "max_workers": 2,
  "gpu": {
   "name": "Tesla T4",
   "driver": "595.91.07",
   "memory_mib": 15360
  },
- "started": "2026-11-28T22:14:58.144196+00:00",
+ "started": "2026-11-30T19:09:23.178177+00:00",
  "settings": {
   "runs": 5,
   "concurrent": 8,
@@ -178,24 +178,24 @@
    "index": 0,
    "job_id": "3b6e80b2d8527d2369328fd1261842943688c5458dd9928f9b791a86af07516d",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 74.708,
-   "start": "2026-11-28T22:16:09.634608+00:00",
-   "end": "2026-11-28T22:17:24.342769+00:00",
-   "host_peak_bytes": 2696540160,
+   "wall_seconds": 74.083,
+   "start": "2026-11-30T19:10:25.119737+00:00",
+   "end": "2026-11-30T19:11:39.202993+00:00",
+   "host_peak_bytes": 2683228160,
    "file_name": "vectors.faiss",
    "phase": "default",
    "process": 1,
    "seconds": {
-    "download": 0.487514856,
-    "build": 72.960103383,
-    "upload": 1.049106933
+    "download": 0.417451756,
+    "build": 72.795718824,
+    "upload": 0.775838602
    },
    "upload_waits": {
-    "part": 0.00028377,
+    "part": 0.003029542,
     "check": 0.0,
-    "finish": 0.300576477
+    "finish": 0.3013067
    },
-   "device_samples": 1490,
+   "device_samples": 1477,
    "device_held_bytes": 110100480,
    "device_peak_bytes": 497025024
   },
@@ -204,24 +204,24 @@
    "index": 1,
    "job_id": "30af14eeed7dfd8cca25701e8e468c8266c65c7a041398697340659fbff4b2c4",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 96.315,
-   "start": "2026-11-28T22:17:24.724144+00:00",
-   "end": "2026-11-28T22:19:01.039552+00:00",
-   "host_peak_bytes": 4304322560,
+   "wall_seconds": 97.328,
+   "start": "2026-11-30T19:11:39.694530+00:00",
+   "end": "2026-11-30T19:13:17.022651+00:00",
+   "host_peak_bytes": 4284567552,
    "file_name": "vectors.faiss",
    "phase": "default",
    "process": 1,
    "seconds": {
-    "download": 5.127386905,
-    "build": 87.815435283,
-    "upload": 3.158016174
+    "download": 5.577358152,
+    "build": 88.485245649,
+    "upload": 2.938217776
    },
    "upload_waits": {
-    "part": 0.005627012,
+    "part": 1.213135657,
     "check": 0.0,
-    "finish": 0.329945306
+    "finish": 0.350817989
    },
-   "device_samples": 1921,
+   "device_samples": 1942,
    "device_held_bytes": 112197632,
    "device_peak_bytes": 996147200
   },
@@ -230,24 +230,24 @@
    "index": 2,
    "job_id": "bacc2d69552f29eaea2f5a4b248bc3690b120899f98f411341023e7f219796b0",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 88.863,
-   "start": "2026-11-28T22:19:01.422661+00:00",
-   "end": "2026-11-28T22:20:30.285926+00:00",
-   "host_peak_bytes": 1951690752,
+   "wall_seconds": 87.861,
+   "start": "2026-11-30T19:13:17.405635+00:00",
+   "end": "2026-11-30T19:14:45.266379+00:00",
+   "host_peak_bytes": 1998479360,
    "file_name": "vectors.faiss",
    "phase": "default",
    "process": 1,
    "seconds": {
-    "download": 1.405701944,
-    "build": 84.991028075,
-    "upload": 2.273350735
+    "download": 1.4848467890000001,
+    "build": 84.974930003,
+    "upload": 1.1897554750000001
    },
    "upload_waits": {
-    "part": 0.000798232,
+    "part": 0.225482174,
     "check": 0.0,
-    "finish": 0.297822395
+    "finish": 0.324888164
    },
-   "device_samples": 1773,
+   "device_samples": 1753,
    "device_held_bytes": 284164096,
    "device_peak_bytes": 668991488
   }
@@ -256,7 +256,7 @@
   {
    "process": 1,
    "file": "metrics/process-1.txt",
-   "at": "2026-11-28T23:58:08.739557+00:00"
+   "at": "2026-11-30T20:54:02.052610+00:00"
   }
  ],
  "single": [
@@ -265,25 +265,25 @@
    "index": 17,
    "job_id": "6822cefb8ac7d605afac0077fb1f6bd5cbbacd5bc232fe9f8631098ef316fb53",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 74.492,
-   "start": "2026-11-28T22:20:30.671064+00:00",
-   "end": "2026-11-28T22:21:45.162636+00:00",
-   "host_peak_bytes": 2959536128,
+   "wall_seconds": 73.677,
+   "start": "2026-11-30T19:14:45.651080+00:00",
+   "end": "2026-11-30T19:15:59.328207+00:00",
+   "host_peak_bytes": 2942615552,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 376129521,
    "seconds": {
-    "download": 0.336809951,
-    "build": 73.013183275,
-    "upload": 0.936646035
+    "download": 0.3201388,
+    "build": 72.55412978,
+    "upload": 0.716086899
    },
    "upload_waits": {
-    "part": 0.000295887,
+    "part": 0.001926083,
     "check": 0.0,
-    "finish": 0.307442081
+    "finish": 0.33444542
    },
-   "device_samples": 1486,
+   "device_samples": 1469,
    "device_held_bytes": 279969792,
    "device_peak_bytes": 492830720
   },
@@ -292,52 +292,52 @@
    "index": 18,
    "job_id": "2198082c3d2d500a74ad66e17b94dc492db73e73f01d5ea6fa278dec0ca4630b",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 95.119,
-   "start": "2026-11-28T22:21:49.312855+00:00",
-   "end": "2026-11-28T22:23:24.432233+00:00",
-   "host_peak_bytes": 4305362944,
+   "wall_seconds": 94.313,
+   "start": "2026-11-30T19:16:03.479996+00:00",
+   "end": "2026-11-30T19:17:37.793089+00:00",
+   "host_peak_bytes": 4304855040,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 3352129561,
    "seconds": {
-    "download": 5.492727247,
-    "build": 86.069450229,
-    "upload": 3.343567439
+    "download": 5.727697142,
+    "build": 85.479513377,
+    "upload": 2.936321476
    },
    "upload_waits": {
-    "part": 0.002670783,
+    "part": 1.076308161,
     "check": 0.0,
-    "finish": 0.356074388
+    "finish": 0.354331448
    },
-   "device_samples": 1897,
+   "device_samples": 1882,
    "device_held_bytes": 279969792,
-   "device_peak_bytes": 819986432
+   "device_peak_bytes": 618659840
   },
   {
    "input": "cohere-ip-1000000x768-byte",
    "index": 19,
    "job_id": "853d3af9cacc917ca19754647214dd2b33f339f7e34217319b953270cf10f013",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 89.672,
-   "start": "2026-11-28T22:23:58.385064+00:00",
-   "end": "2026-11-28T22:25:28.056842+00:00",
-   "host_peak_bytes": 1956200448,
+   "wall_seconds": 88.253,
+   "start": "2026-11-30T19:18:11.712016+00:00",
+   "end": "2026-11-30T19:19:39.965271+00:00",
+   "host_peak_bytes": 2002702336,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 1048129597,
    "seconds": {
-    "download": 1.447508027,
-    "build": 85.784666267,
-    "upload": 2.352509195
+    "download": 1.443787222,
+    "build": 85.524240084,
+    "upload": 1.222891249
    },
    "upload_waits": {
-    "part": 0.000766627,
+    "part": 0.230069938,
     "check": 0.0,
-    "finish": 0.304421951
+    "finish": 0.323357873
    },
-   "device_samples": 1789,
+   "device_samples": 1760,
    "device_held_bytes": 275775488,
    "device_peak_bytes": 668991488
   },
@@ -346,52 +346,52 @@
    "index": 20,
    "job_id": "452f35c12869a17fd5a8e7647cec86f7c65d41bddabd1848b815574a5b4d9bec",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 135.418,
-   "start": "2026-11-28T22:25:39.364589+00:00",
-   "end": "2026-11-28T22:27:54.782413+00:00",
-   "host_peak_bytes": 4403257344,
+   "wall_seconds": 136.517,
+   "start": "2026-11-30T19:19:51.207142+00:00",
+   "end": "2026-11-30T19:22:07.724001+00:00",
+   "host_peak_bytes": 4348108800,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 3352129561,
    "seconds": {
-    "download": 5.563505643,
-    "build": 126.245821457,
-    "upload": 3.186875161
+    "download": 5.511766041,
+    "build": 127.817450336,
+    "upload": 2.981680014
    },
    "upload_waits": {
-    "part": 0.007373476,
+    "part": 1.006212288,
     "check": 0.0,
-    "finish": 0.356203881
+    "finish": 0.365751377
    },
-   "device_samples": 2702,
+   "device_samples": 2724,
    "device_held_bytes": 271581184,
-   "device_peak_bytes": 819986432
+   "device_peak_bytes": 618659840
   },
   {
    "input": "cohere-l2-1000000x768-byte",
    "index": 21,
    "job_id": "f962f06d892918948895474f2ea328cea861c770db4d7da82509104f7db24800",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 127.283,
-   "start": "2026-11-28T22:28:30.487298+00:00",
-   "end": "2026-11-28T22:30:37.770692+00:00",
-   "host_peak_bytes": 2100334592,
+   "wall_seconds": 126.456,
+   "start": "2026-11-30T19:22:46.177428+00:00",
+   "end": "2026-11-30T19:24:52.633184+00:00",
+   "host_peak_bytes": 2044997632,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 1048129597,
    "seconds": {
-    "download": 1.350662254,
-    "build": 123.519977316,
-    "upload": 2.32999078
+    "download": 1.5061533219999999,
+    "build": 123.659133086,
+    "upload": 1.170181441
    },
    "upload_waits": {
-    "part": 0.005414675,
+    "part": 0.227374928,
     "check": 0.0,
-    "finish": 0.317455804
+    "finish": 0.310294834
    },
-   "device_samples": 2540,
+   "device_samples": 2523,
    "device_held_bytes": 267386880,
    "device_peak_bytes": 668991488
   },
@@ -400,25 +400,25 @@
    "index": 22,
    "job_id": "c19d88af955a80c2cfee3344c768cd7c8ab48467fff0078f4f3909ec03c9ccdd",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 62.554,
-   "start": "2026-11-28T22:30:49.113006+00:00",
-   "end": "2026-11-28T22:31:51.666871+00:00",
-   "host_peak_bytes": 5174009856,
+   "wall_seconds": 63.965,
+   "start": "2026-11-30T19:25:03.599330+00:00",
+   "end": "2026-11-30T19:26:07.564088+00:00",
+   "host_peak_bytes": 5118771200,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 4120129561,
    "seconds": {
-    "download": 6.396770737,
-    "build": 51.679200603,
-    "upload": 4.113575974
+    "download": 6.8178313710000005,
+    "build": 53.252259969,
+    "upload": 3.5075104379999997
    },
    "upload_waits": {
-    "part": 0.003454732,
+    "part": 1.215151272,
     "check": 0.0,
-    "finish": 0.386497628
+    "finish": 0.401300433
    },
-   "device_samples": 1247,
+   "device_samples": 1276,
    "device_held_bytes": 263192576,
    "device_peak_bytes": 1019215872
   },
@@ -427,25 +427,25 @@
    "index": 23,
    "job_id": "f273c4af99a5f20cb732dc7ac27a60c5f130d525a5c8d744dd96809ab3866ec4",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 171.911,
-   "start": "2026-11-28T22:32:33.264123+00:00",
-   "end": "2026-11-28T22:35:25.175247+00:00",
-   "host_peak_bytes": 5174968320,
+   "wall_seconds": 172.514,
+   "start": "2026-11-30T19:26:55.399263+00:00",
+   "end": "2026-11-30T19:29:47.913093+00:00",
+   "host_peak_bytes": 5120401408,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 4120129561,
    "seconds": {
-    "download": 6.746471462,
-    "build": 160.642674421,
-    "upload": 4.121173047
+    "download": 6.692185875,
+    "build": 162.153882083,
+    "upload": 3.424249159
    },
    "upload_waits": {
-    "part": 0.007643677,
+    "part": 1.277209309,
     "check": 0.0,
-    "finish": 0.368423667
+    "finish": 0.334203401
    },
-   "device_samples": 3429,
+   "device_samples": 3442,
    "device_held_bytes": 258998272,
    "device_peak_bytes": 1019215872
   },
@@ -454,25 +454,25 @@
    "index": 24,
    "job_id": "c145d06bd05b836d0b7dc84df7157b9d453f4bf5c054f4733d95e73b7dc531de",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 45.786,
-   "start": "2026-11-28T22:36:09.407126+00:00",
-   "end": "2026-11-28T22:36:55.193372+00:00",
-   "host_peak_bytes": 3011735552,
+   "wall_seconds": 43.734,
+   "start": "2026-11-30T19:30:29.555433+00:00",
+   "end": "2026-11-30T19:31:13.289458+00:00",
+   "host_peak_bytes": 2959781888,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 328129521,
    "seconds": {
-    "download": 0.292286069,
-    "build": 44.64660002,
-    "upload": 0.803258184
+    "download": 0.285402072,
+    "build": 42.588303592,
+    "upload": 0.652434885
    },
    "upload_waits": {
-    "part": 0.000214058,
+    "part": 0.004303371,
     "check": 0.0,
-    "finish": 0.28939255
+    "finish": 0.301599946
    },
-   "device_samples": 913,
+   "device_samples": 872,
    "device_held_bytes": 254803968,
    "device_peak_bytes": 444596224
   },
@@ -481,25 +481,25 @@
    "index": 25,
    "job_id": "bc68fd3303340e404016c1bf5c1a3f307a443bc545e3af47d7c3c2c4963ad280",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.768,
-   "start": "2026-11-28T22:36:58.868798+00:00",
-   "end": "2026-11-28T22:38:02.636836+00:00",
-   "host_peak_bytes": 2920067072,
+   "wall_seconds": 63.558,
+   "start": "2026-11-30T19:31:16.963973+00:00",
+   "end": "2026-11-30T19:32:20.521551+00:00",
+   "host_peak_bytes": 2819411968,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 1816129561,
    "seconds": {
-    "download": 2.623595038,
-    "build": 59.045074786,
-    "upload": 1.990743878
+    "download": 2.797274093,
+    "build": 58.760072816,
+    "upload": 1.762523114
    },
    "upload_waits": {
-    "part": 0.001287144,
+    "part": 0.46011393,
     "check": 0.0,
-    "finish": 0.307386613
+    "finish": 0.321719831
    },
-   "device_samples": 1273,
+   "device_samples": 1268,
    "device_held_bytes": 254803968,
    "device_peak_bytes": 411041792
   },
@@ -508,25 +508,25 @@
    "index": 26,
    "job_id": "05df7f244fb274a3c88262004f65008539fdcb56e94a8e88f567b08e861f0147",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.348,
-   "start": "2026-11-28T22:38:22.147355+00:00",
-   "end": "2026-11-28T22:39:22.495719+00:00",
-   "host_peak_bytes": 1721475072,
+   "wall_seconds": 59.513,
+   "start": "2026-11-30T19:32:42.379820+00:00",
+   "end": "2026-11-30T19:33:41.893270+00:00",
+   "host_peak_bytes": 1667072000,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 664129597,
    "seconds": {
-    "download": 0.831035653,
-    "build": 57.919028781,
-    "upload": 1.498839846
+    "download": 0.779508867,
+    "build": 57.674575992,
+    "upload": 0.942235995
    },
    "upload_waits": {
-    "part": 0.00049711,
+    "part": 0.105970496,
     "check": 0.0,
-    "finish": 0.29296331
+    "finish": 0.352165049
    },
-   "device_samples": 1203,
+   "device_samples": 1187,
    "device_held_bytes": 250609664,
    "device_peak_bytes": 392167424
   },
@@ -535,23 +535,23 @@
    "index": 27,
    "job_id": "bfbd41a1d815d63137b6b60861b354671af16ee77c5f19279b4193566158fcb9",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 61.157,
-   "start": "2026-11-28T22:39:29.548946+00:00",
-   "end": "2026-11-28T22:40:30.706138+00:00",
-   "host_peak_bytes": 2923724800,
+   "wall_seconds": 61.131,
+   "start": "2026-11-30T19:33:48.928184+00:00",
+   "end": "2026-11-30T19:34:50.059589+00:00",
+   "host_peak_bytes": 2823348224,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 1816129561,
    "seconds": {
-    "download": 2.561423611,
-    "build": 56.347115601,
-    "upload": 2.059483633
+    "download": 2.809340653,
+    "build": 56.316980632,
+    "upload": 1.779726361
    },
    "upload_waits": {
-    "part": 0.001311684,
+    "part": 0.57880525,
     "check": 0.0,
-    "finish": 0.326403209
+    "finish": 0.343109544
    },
    "device_samples": 1220,
    "device_held_bytes": 246415360,
@@ -562,25 +562,25 @@
    "index": 28,
    "job_id": "3d502ddb2e3ab320f5caaede284e931c03644e4fd9fecf3fdb49b1405e257b4b",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 57.95,
-   "start": "2026-11-28T22:40:49.304723+00:00",
-   "end": "2026-11-28T22:41:47.255239+00:00",
-   "host_peak_bytes": 1725349888,
+   "wall_seconds": 57.3,
+   "start": "2026-11-30T19:35:11.457831+00:00",
+   "end": "2026-11-30T19:36:08.757814+00:00",
+   "host_peak_bytes": 1671245824,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 664129597,
    "seconds": {
-    "download": 0.824675019,
-    "build": 55.488318561,
-    "upload": 1.463050853
+    "download": 0.892955717,
+    "build": 55.372743253,
+    "upload": 0.905474045
    },
    "upload_waits": {
-    "part": 0.000470929,
+    "part": 0.106700335,
     "check": 0.0,
-    "finish": 0.296976231
+    "finish": 0.313292064
    },
-   "device_samples": 1156,
+   "device_samples": 1144,
    "device_held_bytes": 242221056,
    "device_peak_bytes": 392167424
   },
@@ -589,25 +589,25 @@
    "index": 29,
    "job_id": "3e1825ca45847b878a5b5a771797a133a78c7b525995bd7442bad1ad18d6160e",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 33.496,
-   "start": "2026-11-28T22:41:54.286729+00:00",
-   "end": "2026-11-28T22:42:27.782458+00:00",
-   "host_peak_bytes": 3035623424,
+   "wall_seconds": 31.875,
+   "start": "2026-11-30T19:36:15.818359+00:00",
+   "end": "2026-11-30T19:36:47.693410+00:00",
+   "host_peak_bytes": 2922602496,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 296129521,
    "seconds": {
-    "download": 0.232311344,
-    "build": 32.313062006,
-    "upload": 0.789917324
+    "download": 0.237421867,
+    "build": 30.846775031,
+    "upload": 0.757892988
    },
    "upload_waits": {
-    "part": 0.00020659,
+    "part": 0.00344628,
     "check": 0.0,
-    "finish": 0.294023897
+    "finish": 0.429992288
    },
-   "device_samples": 667,
+   "device_samples": 635,
    "device_held_bytes": 238026752,
    "device_peak_bytes": 413138944
   },
@@ -616,25 +616,25 @@
    "index": 30,
    "job_id": "ba4ca45e031a3d2e4bb010a7265d78f1e850b3ffc821a706755eef7a98cd685f",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.861,
-   "start": "2026-11-28T22:42:31.134010+00:00",
-   "end": "2026-11-28T22:42:39.994685+00:00",
-   "host_peak_bytes": 1865781248,
+   "wall_seconds": 8.451,
+   "start": "2026-11-30T19:36:51.033203+00:00",
+   "end": "2026-11-30T19:36:59.484598+00:00",
+   "host_peak_bytes": 1803431936,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 792129561,
    "seconds": {
-    "download": 1.00465262,
-    "build": 6.413470516,
-    "upload": 1.221652388
+    "download": 1.084389326,
+    "build": 6.17414823,
+    "upload": 0.988011458
    },
    "upload_waits": {
-    "part": 0.000565272,
+    "part": 0.136143892,
     "check": 0.0,
-    "finish": 0.301013555
+    "finish": 0.310045558
    },
-   "device_samples": 177,
+   "device_samples": 168,
    "device_held_bytes": 238026752,
    "device_peak_bytes": 394264576
   },
@@ -643,25 +643,25 @@
    "index": 31,
    "job_id": "9731e7f57c28db9fb67ed94edc821dff5268af94519a9643fcb96fff49009fd2",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.653,
-   "start": "2026-11-28T22:42:48.287173+00:00",
-   "end": "2026-11-28T22:42:55.940393+00:00",
-   "host_peak_bytes": 1474240512,
+   "wall_seconds": 7.044,
+   "start": "2026-11-30T19:37:07.825458+00:00",
+   "end": "2026-11-30T19:37:14.869660+00:00",
+   "host_peak_bytes": 1406889984,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 408129597,
    "seconds": {
-    "download": 0.352396141,
-    "build": 6.141833536,
-    "upload": 1.072693147
+    "download": 0.417365788,
+    "build": 5.777987979,
+    "upload": 0.680273492
    },
    "upload_waits": {
-    "part": 0.0003541,
+    "part": 0.000285349,
     "check": 0.0,
-    "finish": 0.371843674
+    "finish": 0.298233185
    },
-   "device_samples": 153,
+   "device_samples": 140,
    "device_held_bytes": 235929600,
    "device_peak_bytes": 392167424
   },
@@ -670,25 +670,25 @@
    "index": 32,
    "job_id": "7307e34f8812c886f573c49ffa4575d1b006d52ea76b231a85c0d345b735fc1f",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.454,
-   "start": "2026-11-28T22:43:00.404979+00:00",
-   "end": "2026-11-28T22:43:08.858855+00:00",
-   "host_peak_bytes": 1904340992,
+   "wall_seconds": 8.255,
+   "start": "2026-11-30T19:37:19.326063+00:00",
+   "end": "2026-11-30T19:37:27.581469+00:00",
+   "host_peak_bytes": 1803370496,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 792129561,
    "seconds": {
-    "download": 0.987096462,
-    "build": 6.16438624,
-    "upload": 1.14541921
+    "download": 1.043662209,
+    "build": 6.090072998,
+    "upload": 0.9901448
    },
    "upload_waits": {
-    "part": 0.000538259,
+    "part": 0.126703525,
     "check": 0.0,
-    "finish": 0.327965715
+    "finish": 0.325072545
    },
-   "device_samples": 169,
+   "device_samples": 165,
    "device_held_bytes": 231735296,
    "device_peak_bytes": 392167424
   },
@@ -697,25 +697,25 @@
    "index": 33,
    "job_id": "32de19b670742b38ac5605c25936265389234dbf6237acf0621d086d4fd211bf",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.649,
-   "start": "2026-11-28T22:43:17.150836+00:00",
-   "end": "2026-11-28T22:43:24.799433+00:00",
-   "host_peak_bytes": 1473740800,
+   "wall_seconds": 7.043,
+   "start": "2026-11-30T19:37:35.915015+00:00",
+   "end": "2026-11-30T19:37:42.958516+00:00",
+   "host_peak_bytes": 1407406080,
    "file_name": "vectors.faiss",
    "run": 1,
    "process": 1,
    "size": 408129597,
    "seconds": {
-    "download": 0.358192497,
-    "build": 6.032092557,
-    "upload": 1.037271808
+    "download": 0.341985854,
+    "build": 5.79730995,
+    "upload": 0.714325804
    },
    "upload_waits": {
-    "part": 0.000279057,
+    "part": 0.000288389,
     "check": 0.0,
-    "finish": 0.306703163
+    "finish": 0.315933577
    },
-   "device_samples": 152,
+   "device_samples": 141,
    "device_held_bytes": 227540992,
    "device_peak_bytes": 392167424
   },
@@ -724,25 +724,24 @@
    "index": 34,
    "job_id": "256935a7fd7e2be65bccbea1ed5f72fa435041f8103165080f9ab452e70265d2",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 135.914,
-   "start": "2026-11-28T22:43:29.254119+00:00",
-   "end": "2026-11-28T22:45:45.168616+00:00",
-   "host_peak_bytes": 3120713728,
+   "wall_seconds": 73.673,
+   "start": "2026-11-30T19:37:47.410588+00:00",
+   "end": "2026-11-30T19:39:01.083300+00:00",
+   "host_peak_bytes": 3053649920,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
-   "discard_error": "TimeoutError('timed out')",
    "seconds": {
-    "download": 0.320491281,
-    "build": 74.530397656,
-    "upload": 60.954381775
+    "download": 0.359195219,
+    "build": 72.528401487,
+    "upload": 0.679506956
    },
    "upload_waits": {
-    "part": 60.029949703,
+    "part": 0.007837967,
     "check": 0.0,
-    "finish": 0.295503467
+    "finish": 0.304689935
    },
-   "device_samples": 2710,
+   "device_samples": 1470,
    "device_held_bytes": 223346688,
    "device_peak_bytes": 492830720
   },
@@ -751,24 +750,24 @@
    "index": 35,
    "job_id": "bda4def26506bc092dcd39857aaceda03d251cb1309530a2621fc5e4ab3b93f1",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 96.168,
-   "start": "2026-11-28T22:46:45.506856+00:00",
-   "end": "2026-11-28T22:48:21.674495+00:00",
-   "host_peak_bytes": 4431265792,
+   "wall_seconds": 95.328,
+   "start": "2026-11-30T19:39:01.467688+00:00",
+   "end": "2026-11-30T19:40:36.795729+00:00",
+   "host_peak_bytes": 4417503232,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 5.214825317,
-    "build": 87.087865574,
-    "upload": 3.540415361
+    "download": 5.653124225,
+    "build": 86.488697123,
+    "upload": 2.815176452
    },
    "upload_waits": {
-    "part": 0.002650379,
+    "part": 0.877222586,
     "check": 0.0,
-    "finish": 0.343630319
+    "finish": 0.305297686
    },
-   "device_samples": 1918,
+   "device_samples": 1902,
    "device_held_bytes": 223346688,
    "device_peak_bytes": 819986432
   },
@@ -777,24 +776,24 @@
    "index": 36,
    "job_id": "4c60c784a9218ebb894dcdf0b85725c4d826c439552f3a90ff808015e2455e5a",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 89.11,
-   "start": "2026-11-28T22:48:22.061394+00:00",
-   "end": "2026-11-28T22:49:51.171071+00:00",
-   "host_peak_bytes": 2118873088,
+   "wall_seconds": 88.468,
+   "start": "2026-11-30T19:40:37.183542+00:00",
+   "end": "2026-11-30T19:42:05.651711+00:00",
+   "host_peak_bytes": 2063384576,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 1.4028340369999999,
-    "build": 85.150945733,
-    "upload": 2.302370731
+    "download": 1.438998939,
+    "build": 85.565181108,
+    "upload": 1.222992839
    },
    "upload_waits": {
-    "part": 0.000762998,
+    "part": 0.231534592,
     "check": 0.0,
-    "finish": 0.341368571
+    "finish": 0.344147568
    },
-   "device_samples": 1778,
+   "device_samples": 1765,
    "device_held_bytes": 219152384,
    "device_peak_bytes": 668991488
   },
@@ -803,24 +802,24 @@
    "index": 37,
    "job_id": "13f9c09e1e2ddaddd999c18b3d17d6032a70da47932f678eb36083e1f895525c",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 125.54,
-   "start": "2026-11-28T22:49:51.554985+00:00",
-   "end": "2026-11-28T22:51:57.094678+00:00",
-   "host_peak_bytes": 4448276480,
+   "wall_seconds": 125.355,
+   "start": "2026-11-30T19:42:06.035198+00:00",
+   "end": "2026-11-30T19:44:11.390607+00:00",
+   "host_peak_bytes": 4417613824,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 5.409216737,
-    "build": 116.336480739,
-    "upload": 3.57001552
+    "download": 5.285005559,
+    "build": 116.744778957,
+    "upload": 2.920892063
    },
    "upload_waits": {
-    "part": 0.002780744,
+    "part": 0.845672292,
     "check": 0.0,
-    "finish": 0.349354102
+    "finish": 0.349732238
    },
-   "device_samples": 2504,
+   "device_samples": 2502,
    "device_held_bytes": 214958080,
    "device_peak_bytes": 819986432
   },
@@ -829,24 +828,24 @@
    "index": 38,
    "job_id": "9e8eee2b49a96475fa4511c61a58778a5e63df57cdd7b4f7ca60f410cbb8d765",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 118.267,
-   "start": "2026-11-28T22:51:57.487985+00:00",
-   "end": "2026-11-28T22:53:55.754643+00:00",
-   "host_peak_bytes": 2119507968,
+   "wall_seconds": 118.004,
+   "start": "2026-11-30T19:44:11.782853+00:00",
+   "end": "2026-11-30T19:46:09.787225+00:00",
+   "host_peak_bytes": 2101444608,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 1.4610181660000001,
-    "build": 114.205183182,
-    "upload": 2.374697588
+    "download": 1.463217307,
+    "build": 115.199059169,
+    "upload": 1.232351735
    },
    "upload_waits": {
-    "part": 0.000784024,
+    "part": 0.200761273,
     "check": 0.0,
-    "finish": 0.331867288
+    "finish": 0.324643494
    },
-   "device_samples": 2359,
+   "device_samples": 2355,
    "device_held_bytes": 210763776,
    "device_peak_bytes": 668991488
   },
@@ -855,24 +854,24 @@
    "index": 39,
    "job_id": "a5abc0a02fce2b3661d1a53b2943deb26e448c4e0c85c27edf62dabafa487970",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 69.588,
-   "start": "2026-11-28T22:53:56.178737+00:00",
-   "end": "2026-11-28T22:55:05.767164+00:00",
-   "host_peak_bytes": 5254254592,
+   "wall_seconds": 70.306,
+   "start": "2026-11-30T19:46:10.174550+00:00",
+   "end": "2026-11-30T19:47:20.480462+00:00",
+   "host_peak_bytes": 5181468672,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 6.302647987,
-    "build": 58.818714559,
-    "upload": 4.02994131
+    "download": 7.116924596,
+    "build": 59.225385489,
+    "upload": 3.477448948
    },
    "upload_waits": {
-    "part": 0.013647061,
+    "part": 1.158032506,
     "check": 0.0,
-    "finish": 0.33801648
+    "finish": 0.343024876
    },
-   "device_samples": 1388,
+   "device_samples": 1403,
    "device_held_bytes": 206569472,
    "device_peak_bytes": 1019215872
   },
@@ -881,24 +880,24 @@
    "index": 40,
    "job_id": "164d9f3c3be2a6d4aaca66e57ab170e3c625796b6c0dcf961484c6eb36664914",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 160.851,
-   "start": "2026-11-28T22:55:06.156973+00:00",
-   "end": "2026-11-28T22:57:47.007582+00:00",
-   "host_peak_bytes": 5220573184,
+   "wall_seconds": 160.324,
+   "start": "2026-11-30T19:47:20.868187+00:00",
+   "end": "2026-11-30T19:50:01.192649+00:00",
+   "host_peak_bytes": 5169176576,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 6.774523431,
-    "build": 149.669844311,
-    "upload": 4.098452807
+    "download": 7.411807615,
+    "build": 149.181655011,
+    "upload": 3.5120713070000003
    },
    "upload_waits": {
-    "part": 0.002983896,
+    "part": 1.301974978,
     "check": 0.0,
-    "finish": 0.343124021
+    "finish": 0.340950322
    },
-   "device_samples": 3209,
+   "device_samples": 3199,
    "device_held_bytes": 202375168,
    "device_peak_bytes": 1019215872
   },
@@ -907,24 +906,24 @@
    "index": 41,
    "job_id": "ff073cb672acbbd867cb025b826e324a0d00bfe40a8e90755e6ddb43c7864c89",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 44.32,
-   "start": "2026-11-28T22:57:47.402203+00:00",
-   "end": "2026-11-28T22:58:31.722047+00:00",
-   "host_peak_bytes": 3077251072,
+   "wall_seconds": 45.556,
+   "start": "2026-11-30T19:50:01.576376+00:00",
+   "end": "2026-11-30T19:50:47.132260+00:00",
+   "host_peak_bytes": 3005153280,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.259358142,
-    "build": 42.981551811,
-    "upload": 0.873979151
+    "download": 0.274420592,
+    "build": 44.512070388,
+    "upload": 0.682556199
    },
    "upload_waits": {
-    "part": 0.000252846,
+    "part": 0.000181843,
     "check": 0.0,
-    "finish": 0.336887106
+    "finish": 0.350619012
    },
-   "device_samples": 883,
+   "device_samples": 908,
    "device_held_bytes": 198180864,
    "device_peak_bytes": 444596224
   },
@@ -933,22 +932,22 @@
    "index": 42,
    "job_id": "846e2d21c5bf5686a60e8262619aea30c808c853c1dc6d27b56af8d2c33d098c",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.75,
-   "start": "2026-11-28T22:58:32.112001+00:00",
-   "end": "2026-11-28T22:59:35.862267+00:00",
-   "host_peak_bytes": 2932527104,
+   "wall_seconds": 63.776,
+   "start": "2026-11-30T19:50:47.521912+00:00",
+   "end": "2026-11-30T19:51:51.298139+00:00",
+   "host_peak_bytes": 2873782272,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 2.694411065,
-    "build": 58.889744263,
-    "upload": 2.030304925
+    "download": 2.798785199,
+    "build": 58.985446174,
+    "upload": 1.817512157
    },
    "upload_waits": {
-    "part": 0.001261581,
+    "part": 0.545800541,
     "check": 0.0,
-    "finish": 0.333787577
+    "finish": 0.364498657
    },
    "device_samples": 1272,
    "device_held_bytes": 198180864,
@@ -959,24 +958,24 @@
    "index": 43,
    "job_id": "bbeb2b50aa74097e4958a3cbf244c0040c9a4ea0b272cf53a6d92ac76a117f10",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.52,
-   "start": "2026-11-28T22:59:36.246262+00:00",
-   "end": "2026-11-28T23:00:36.765924+00:00",
-   "host_peak_bytes": 1734094848,
+   "wall_seconds": 59.732,
+   "start": "2026-11-30T19:51:51.758056+00:00",
+   "end": "2026-11-30T19:52:51.490294+00:00",
+   "host_peak_bytes": 1725173760,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.773034806,
-    "build": 57.94675768,
-    "upload": 1.569718119
+    "download": 0.829469671,
+    "build": 57.821740024,
+    "upload": 0.919513055
    },
    "upload_waits": {
-    "part": 0.000516497,
+    "part": 0.083147937,
     "check": 0.0,
-    "finish": 0.287789402
+    "finish": 0.326295815
    },
-   "device_samples": 1207,
+   "device_samples": 1191,
    "device_held_bytes": 193986560,
    "device_peak_bytes": 392167424
   },
@@ -985,24 +984,25 @@
    "index": 44,
    "job_id": "7102f91badb3f3436a5d2c19f6a7fec559f66438afde3421be82c5f08a164b6a",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 61.331,
-   "start": "2026-11-28T23:00:37.151828+00:00",
-   "end": "2026-11-28T23:01:38.482661+00:00",
-   "host_peak_bytes": 2933006336,
+   "wall_seconds": 121.496,
+   "start": "2026-11-30T19:52:51.876620+00:00",
+   "end": "2026-11-30T19:54:53.372381+00:00",
+   "host_peak_bytes": 2873540608,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
+   "discard_error": "TimeoutError('timed out')",
    "seconds": {
-    "download": 2.506896363,
-    "build": 56.491869666,
-    "upload": 2.092238177
+    "download": 2.921489001,
+    "build": 56.355923114,
+    "upload": 61.928542978
    },
    "upload_waits": {
-    "part": 0.001493099,
+    "part": 60.637877108,
     "check": 0.0,
-    "finish": 0.349981765
+    "finish": 0.327230023
    },
-   "device_samples": 1224,
+   "device_samples": 2423,
    "device_held_bytes": 189792256,
    "device_peak_bytes": 411041792
   },
@@ -1011,24 +1011,25 @@
    "index": 45,
    "job_id": "10cecb49774a0e416658bb3027e45fc8f5281652dc47497eacb2d31071ad28ae",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 57.912,
-   "start": "2026-11-28T23:01:38.865262+00:00",
-   "end": "2026-11-28T23:02:36.777622+00:00",
-   "host_peak_bytes": 1735020544,
+   "wall_seconds": 117.457,
+   "start": "2026-11-30T19:55:53.762841+00:00",
+   "end": "2026-11-30T19:57:51.219875+00:00",
+   "host_peak_bytes": 1722109952,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
+   "discard_error": "TimeoutError('timed out')",
    "seconds": {
-    "download": 0.795204041,
-    "build": 55.396106127,
-    "upload": 1.506988923
+    "download": 0.879184611,
+    "build": 55.472851366,
+    "upload": 61.009751443
    },
    "upload_waits": {
-    "part": 0.000447024,
+    "part": 60.115260221,
     "check": 0.0,
-    "finish": 0.312037496
+    "finish": 0.354801086
    },
-   "device_samples": 1156,
+   "device_samples": 2343,
    "device_held_bytes": 185597952,
    "device_peak_bytes": 392167424
   },
@@ -1037,24 +1038,24 @@
    "index": 46,
    "job_id": "551636689127766bdfc2b6fdf2d92569fcc67cf70602d234a84da4a29ed2eb92",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 31.867,
-   "start": "2026-11-28T23:02:37.166055+00:00",
-   "end": "2026-11-28T23:03:09.033570+00:00",
-   "host_peak_bytes": 3045097472,
+   "wall_seconds": 33.301,
+   "start": "2026-11-30T19:58:51.550598+00:00",
+   "end": "2026-11-30T19:59:24.851355+00:00",
+   "host_peak_bytes": 2968862720,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.210662696,
-    "build": 30.842457234,
-    "upload": 0.788278426
+    "download": 0.303884339,
+    "build": 32.297610464,
+    "upload": 0.634723579
    },
    "upload_waits": {
-    "part": 0.000207531,
+    "part": 0.000174875,
     "check": 0.0,
-    "finish": 0.292660557
+    "finish": 0.306031197
    },
-   "device_samples": 636,
+   "device_samples": 663,
    "device_held_bytes": 181403648,
    "device_peak_bytes": 413138944
   },
@@ -1063,24 +1064,24 @@
    "index": 47,
    "job_id": "affe677ae2048eb7de57011da8a7c09329fcb5b01e0f4971d5b294f9c24dc211",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.454,
-   "start": "2026-11-28T23:03:09.418521+00:00",
-   "end": "2026-11-28T23:03:17.873019+00:00",
-   "host_peak_bytes": 1925054464,
+   "wall_seconds": 8.459,
+   "start": "2026-11-30T19:59:25.233757+00:00",
+   "end": "2026-11-30T19:59:33.692483+00:00",
+   "host_peak_bytes": 1849556992,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.963631256,
-    "build": 6.241961588,
-    "upload": 1.103030934
+    "download": 0.980970742,
+    "build": 6.353041252,
+    "upload": 0.96126852
    },
    "upload_waits": {
-    "part": 0.000529226,
+    "part": 0.146417034,
     "check": 0.0,
-    "finish": 0.322447491
+    "finish": 0.320539432
    },
-   "device_samples": 169,
+   "device_samples": 168,
    "device_held_bytes": 181403648,
    "device_peak_bytes": 392167424
   },
@@ -1089,24 +1090,24 @@
    "index": 48,
    "job_id": "2c6b5caccd2e5525b9917b140d9eff0973a3bb894666dec7f7c86e7bfd336946",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.245,
-   "start": "2026-11-28T23:03:18.234067+00:00",
-   "end": "2026-11-28T23:03:25.479357+00:00",
-   "host_peak_bytes": 1540882432,
+   "wall_seconds": 7.253,
+   "start": "2026-11-30T19:59:34.053203+00:00",
+   "end": "2026-11-30T19:59:41.306120+00:00",
+   "host_peak_bytes": 1414889472,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.375697682,
-    "build": 5.845035517,
-    "upload": 0.928208233
+    "download": 0.350373535,
+    "build": 5.980166988,
+    "upload": 0.738268984
    },
    "upload_waits": {
-    "part": 0.000287316,
+    "part": 0.000393071,
     "check": 0.0,
-    "finish": 0.292945156
+    "finish": 0.315413757
    },
-   "device_samples": 145,
+   "device_samples": 144,
    "device_held_bytes": 177209344,
    "device_peak_bytes": 392167424
   },
@@ -1115,24 +1116,24 @@
    "index": 49,
    "job_id": "e54d89706cfb4dd291bd8c1976b531c10be52659a2336c2ce3c87dafc6a72432",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.451,
-   "start": "2026-11-28T23:03:25.841077+00:00",
-   "end": "2026-11-28T23:03:34.292328+00:00",
-   "host_peak_bytes": 1925099520,
+   "wall_seconds": 8.458,
+   "start": "2026-11-30T19:59:41.664809+00:00",
+   "end": "2026-11-30T19:59:50.122940+00:00",
+   "host_peak_bytes": 1849167872,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.99577654,
-    "build": 6.166574538,
-    "upload": 1.146326207
+    "download": 0.986045154,
+    "build": 6.300276792,
+    "upload": 0.98471134
    },
    "upload_waits": {
-    "part": 0.000593834,
+    "part": 0.140896098,
     "check": 0.0,
-    "finish": 0.304716785
+    "finish": 0.311886367
    },
-   "device_samples": 168,
+   "device_samples": 169,
    "device_held_bytes": 173015040,
    "device_peak_bytes": 392167424
   },
@@ -1141,24 +1142,24 @@
    "index": 50,
    "job_id": "0c10c2938624ef48dfba96784d1ee6304ae36ba945aad4b372b96730da87bf3a",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.244,
-   "start": "2026-11-28T23:03:34.653849+00:00",
-   "end": "2026-11-28T23:03:41.898172+00:00",
-   "host_peak_bytes": 1540960256,
+   "wall_seconds": 7.247,
+   "start": "2026-11-30T19:59:50.481284+00:00",
+   "end": "2026-11-30T19:59:57.728292+00:00",
+   "host_peak_bytes": 1452748800,
    "file_name": "vectors.faiss",
    "run": 2,
    "process": 1,
    "seconds": {
-    "download": 0.339074672,
-    "build": 5.88742442,
-    "upload": 0.965153479
+    "download": 0.37247838,
+    "build": 5.987795026,
+    "upload": 0.67329279
    },
    "upload_waits": {
-    "part": 0.000304514,
+    "part": 0.000289508,
     "check": 0.0,
-    "finish": 0.294905726
+    "finish": 0.295353888
    },
-   "device_samples": 144,
+   "device_samples": 145,
    "device_held_bytes": 168820736,
    "device_peak_bytes": 392167424
   },
@@ -1167,24 +1168,24 @@
    "index": 51,
    "job_id": "33c0525abb884d3683e919251766b916617d85e4b3b91a17a569d7958dc04a7d",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 74.499,
-   "start": "2026-11-28T23:03:42.262512+00:00",
-   "end": "2026-11-28T23:04:56.761667+00:00",
-   "host_peak_bytes": 3137368064,
+   "wall_seconds": 75.523,
+   "start": "2026-11-30T19:59:58.091051+00:00",
+   "end": "2026-11-30T20:01:13.613767+00:00",
+   "host_peak_bytes": 3099545600,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.328609734,
-    "build": 73.118871626,
-    "upload": 0.933238017
+    "download": 0.337793547,
+    "build": 74.303423745,
+    "upload": 0.75817453
    },
    "upload_waits": {
-    "part": 0.000278643,
+    "part": 0.007124239,
     "check": 0.0,
-    "finish": 0.293327499
+    "finish": 0.350182102
    },
-   "device_samples": 1486,
+   "device_samples": 1506,
    "device_held_bytes": 164626432,
    "device_peak_bytes": 492830720
   },
@@ -1193,50 +1194,50 @@
    "index": 52,
    "job_id": "d1ddeeb03f9f3b9d2becb373acce96f43fbeaee4badcbada03f0d9022df50583",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 96.111,
-   "start": "2026-11-28T23:04:57.142918+00:00",
-   "end": "2026-11-28T23:06:33.254119+00:00",
-   "host_peak_bytes": 4435427328,
+   "wall_seconds": 95.555,
+   "start": "2026-11-30T20:01:13.999833+00:00",
+   "end": "2026-11-30T20:02:49.555224+00:00",
+   "host_peak_bytes": 4386541568,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 4.902108005,
-    "build": 87.601886485,
-    "upload": 3.377130377
+    "download": 5.410153672,
+    "build": 86.91512226,
+    "upload": 2.9701518670000002
    },
    "upload_waits": {
-    "part": 0.002473792,
+    "part": 1.14294999,
     "check": 0.0,
-    "finish": 0.340748991
+    "finish": 0.378682629
    },
-   "device_samples": 1917,
+   "device_samples": 1907,
    "device_held_bytes": 164626432,
-   "device_peak_bytes": 819986432
+   "device_peak_bytes": 618659840
   },
   {
    "input": "cohere-ip-1000000x768-byte",
    "index": 53,
    "job_id": "2e35b57d25ad23ec3f35cfb91550adfc99684a79991be113ca2e87d203ad1002",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 89.67,
-   "start": "2026-11-28T23:06:33.630599+00:00",
-   "end": "2026-11-28T23:08:03.301004+00:00",
-   "host_peak_bytes": 2118377472,
+   "wall_seconds": 87.89,
+   "start": "2026-11-30T20:02:49.939232+00:00",
+   "end": "2026-11-30T20:04:17.829462+00:00",
+   "host_peak_bytes": 2120044544,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 1.420721343,
-    "build": 85.552333968,
-    "upload": 2.464053867
+    "download": 1.441910823,
+    "build": 84.992334115,
+    "upload": 1.2549673829999999
    },
    "upload_waits": {
-    "part": 0.000779758,
+    "part": 0.20135089,
     "check": 0.0,
-    "finish": 0.303401316
+    "finish": 0.363201894
    },
-   "device_samples": 1789,
+   "device_samples": 1753,
    "device_held_bytes": 160432128,
    "device_peak_bytes": 668991488
   },
@@ -1245,24 +1246,24 @@
    "index": 54,
    "job_id": "6874ef3a3ee6302603fc531016ebad549d02fb1603a3e93ad0f55f98ef99a232",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 124.877,
-   "start": "2026-11-28T23:08:03.690575+00:00",
-   "end": "2026-11-28T23:10:08.567348+00:00",
-   "host_peak_bytes": 4485632000,
+   "wall_seconds": 124.68,
+   "start": "2026-11-30T20:04:18.231289+00:00",
+   "end": "2026-11-30T20:06:22.911552+00:00",
+   "host_peak_bytes": 4391337984,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 5.077682042,
-    "build": 116.248846711,
-    "upload": 3.20888526
+    "download": 5.560241861,
+    "build": 115.908020056,
+    "upload": 2.975391644
    },
    "upload_waits": {
-    "part": 0.019702401,
+    "part": 1.125687883,
     "check": 0.0,
-    "finish": 0.336009933
+    "finish": 0.371865833
    },
-   "device_samples": 2492,
+   "device_samples": 2488,
    "device_held_bytes": 156237824,
    "device_peak_bytes": 954204160
   },
@@ -1271,24 +1272,24 @@
    "index": 55,
    "job_id": "bb8e873f8e4b7ff3831f77b1b37411ccb02989be2edcb413464173f57594ce26",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 118.008,
-   "start": "2026-11-28T23:10:08.952980+00:00",
-   "end": "2026-11-28T23:12:06.961083+00:00",
-   "host_peak_bytes": 2118270976,
+   "wall_seconds": 118.033,
+   "start": "2026-11-30T20:06:23.292113+00:00",
+   "end": "2026-11-30T20:08:21.324892+00:00",
+   "host_peak_bytes": 2120785920,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 1.39836732,
-    "build": 114.159361656,
-    "upload": 2.3013512179999998
+    "download": 1.434870583,
+    "build": 115.083626668,
+    "upload": 1.245645863
    },
    "upload_waits": {
-    "part": 0.000832892,
+    "part": 0.25919955,
     "check": 0.0,
-    "finish": 0.350400402
+    "finish": 0.349536438
    },
-   "device_samples": 2354,
+   "device_samples": 2355,
    "device_held_bytes": 286261248,
    "device_peak_bytes": 668991488
   },
@@ -1297,24 +1298,24 @@
    "index": 56,
    "job_id": "50552923c607e5c26f649fb8b9e4dbca4f79672329974a12df2100c59ed957dc",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.563,
-   "start": "2026-11-28T23:12:07.347598+00:00",
-   "end": "2026-11-28T23:13:10.910154+00:00",
-   "host_peak_bytes": 5237084160,
+   "wall_seconds": 74.029,
+   "start": "2026-11-30T20:08:21.708425+00:00",
+   "end": "2026-11-30T20:09:35.737012+00:00",
+   "host_peak_bytes": 5159628800,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 6.31891354,
-    "build": 52.948194878,
-    "upload": 4.007876776
+    "download": 7.072845252,
+    "build": 63.095298134,
+    "upload": 3.512170867
    },
    "upload_waits": {
-    "part": 0.003189633,
+    "part": 1.1515307,
     "check": 0.0,
-    "finish": 0.333120412
+    "finish": 0.392718271
    },
-   "device_samples": 1268,
+   "device_samples": 1477,
    "device_held_bytes": 282066944,
    "device_peak_bytes": 1019215872
   },
@@ -1323,50 +1324,50 @@
    "index": 57,
    "job_id": "91d79422af7b38d53b350716f9686c6a0c733e4507a528fe815138ccd498b152",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 159.854,
-   "start": "2026-11-28T23:13:11.288587+00:00",
-   "end": "2026-11-28T23:15:51.142430+00:00",
-   "host_peak_bytes": 5254049792,
+   "wall_seconds": 160.873,
+   "start": "2026-11-30T20:09:36.131628+00:00",
+   "end": "2026-11-30T20:12:17.004310+00:00",
+   "host_peak_bytes": 5193687040,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 6.260136818,
-    "build": 149.459689274,
-    "upload": 3.7660857720000003
+    "download": 7.003431142,
+    "build": 150.06380555,
+    "upload": 3.525361057
    },
    "upload_waits": {
-    "part": 0.021157167,
+    "part": 1.237200294,
     "check": 0.0,
-    "finish": 0.335108096
+    "finish": 0.35029502
    },
-   "device_samples": 3190,
+   "device_samples": 3209,
    "device_held_bytes": 277872640,
-   "device_peak_bytes": 1021313024
+   "device_peak_bytes": 1019215872
   },
   {
    "input": "ms-marco-hamming-1000000x384-binary",
    "index": 58,
    "job_id": "c734abc314954b71db474c9dc8bed5f7aeb9352390d4163f4852115c60584a74",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 44.123,
-   "start": "2026-11-28T23:15:51.530020+00:00",
-   "end": "2026-11-28T23:16:35.653438+00:00",
-   "host_peak_bytes": 3077931008,
+   "wall_seconds": 43.924,
+   "start": "2026-11-30T20:12:17.393077+00:00",
+   "end": "2026-11-30T20:13:01.317191+00:00",
+   "host_peak_bytes": 2972872704,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.269145397,
-    "build": 42.948795159,
-    "upload": 0.846712716
+    "download": 0.242796659,
+    "build": 42.784969819,
+    "upload": 0.711190704
    },
    "upload_waits": {
-    "part": 0.000228575,
+    "part": 0.002776126,
     "check": 0.0,
-    "finish": 0.30189663
+    "finish": 0.354159508
    },
-   "device_samples": 880,
+   "device_samples": 876,
    "device_held_bytes": 273678336,
    "device_peak_bytes": 444596224
   },
@@ -1375,24 +1376,24 @@
    "index": 59,
    "job_id": "aced0a7a8fdb22386997838db07eb2133e8e69760fbb96fd6207aec5f233a989",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.336,
-   "start": "2026-11-28T23:16:36.036725+00:00",
-   "end": "2026-11-28T23:17:39.372822+00:00",
-   "host_peak_bytes": 2950426624,
+   "wall_seconds": 63.95,
+   "start": "2026-11-30T20:13:01.703301+00:00",
+   "end": "2026-11-30T20:14:05.652979+00:00",
+   "host_peak_bytes": 2839236608,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 2.544537296,
-    "build": 58.69356945,
-    "upload": 1.882448851
+    "download": 2.747683351,
+    "build": 58.781122871,
+    "upload": 2.146048953
    },
    "upload_waits": {
-    "part": 0.050274265,
+    "part": 0.45881693,
     "check": 0.0,
-    "finish": 0.334478577
+    "finish": 0.692778421
    },
-   "device_samples": 1263,
+   "device_samples": 1276,
    "device_held_bytes": 273678336,
    "device_peak_bytes": 411041792
   },
@@ -1401,24 +1402,24 @@
    "index": 60,
    "job_id": "182295893bf69dc8cb50a8c83f7d4bae900c82fb4730f2a3bf6241cd7ca603d5",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.52,
-   "start": "2026-11-28T23:17:39.757465+00:00",
-   "end": "2026-11-28T23:18:40.277509+00:00",
-   "host_peak_bytes": 1734762496,
+   "wall_seconds": 59.916,
+   "start": "2026-11-30T20:14:06.026271+00:00",
+   "end": "2026-11-30T20:15:05.942457+00:00",
+   "host_peak_bytes": 1690464256,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.822882023,
-    "build": 57.947166268,
-    "upload": 1.5981331380000001
+    "download": 0.933249224,
+    "build": 57.903402074,
+    "upload": 0.977568836
    },
    "upload_waits": {
-    "part": 0.000513355,
+    "part": 0.1490951,
     "check": 0.0,
-    "finish": 0.294056494
+    "finish": 0.360267905
    },
-   "device_samples": 1207,
+   "device_samples": 1196,
    "device_held_bytes": 269484032,
    "device_peak_bytes": 392167424
   },
@@ -1427,24 +1428,24 @@
    "index": 61,
    "job_id": "062ea139017965953592e4928e78d9f1c07c046cc63b5040fa388202a6e2329a",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 61.341,
-   "start": "2026-11-28T23:18:40.663283+00:00",
-   "end": "2026-11-28T23:19:42.004456+00:00",
-   "host_peak_bytes": 2916372480,
+   "wall_seconds": 60.93,
+   "start": "2026-11-30T20:15:06.333889+00:00",
+   "end": "2026-11-30T20:16:07.263829+00:00",
+   "host_peak_bytes": 2839232512,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 2.710651992,
-    "build": 56.484835428,
-    "upload": 1.945112649
+    "download": 2.714719813,
+    "build": 56.152455343,
+    "upload": 1.8093029889999999
    },
    "upload_waits": {
-    "part": 0.001285717,
+    "part": 0.561249968,
     "check": 0.0,
-    "finish": 0.31313832
+    "finish": 0.3563647
    },
-   "device_samples": 1224,
+   "device_samples": 1215,
    "device_held_bytes": 265289728,
    "device_peak_bytes": 411041792
   },
@@ -1453,24 +1454,24 @@
    "index": 62,
    "job_id": "ee6903f7663e0ffd55cf2fa47b61cde33f7ade408dc990bc05937a880be8acc4",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 57.907,
-   "start": "2026-11-28T23:19:42.385346+00:00",
-   "end": "2026-11-28T23:20:40.292720+00:00",
-   "host_peak_bytes": 1735536640,
+   "wall_seconds": 57.312,
+   "start": "2026-11-30T20:16:07.652956+00:00",
+   "end": "2026-11-30T20:17:04.964988+00:00",
+   "host_peak_bytes": 1690886144,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.815379972,
-    "build": 55.369953203,
-    "upload": 1.5928213709999999
+    "download": 0.839427288,
+    "build": 55.379644278,
+    "upload": 0.937059633
    },
    "upload_waits": {
-    "part": 0.000511024,
+    "part": 0.095281965,
     "check": 0.0,
-    "finish": 0.291009197
+    "finish": 0.343345884
    },
-   "device_samples": 1155,
+   "device_samples": 1144,
    "device_held_bytes": 261095424,
    "device_peak_bytes": 392167424
   },
@@ -1479,24 +1480,24 @@
    "index": 63,
    "job_id": "f4362c3936597dd56c2e5cddede0c5aaa3f47de879339d99253d405d385ac86a",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 32.041,
-   "start": "2026-11-28T23:20:40.678044+00:00",
-   "end": "2026-11-28T23:21:12.719086+00:00",
-   "host_peak_bytes": 3045654528,
+   "wall_seconds": 31.863,
+   "start": "2026-11-30T20:17:05.336118+00:00",
+   "end": "2026-11-30T20:17:37.199239+00:00",
+   "host_peak_bytes": 2934341632,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.228944676,
-    "build": 30.887215891,
-    "upload": 0.74685501
+    "download": 0.263333739,
+    "build": 30.821412143,
+    "upload": 0.698983542
    },
    "upload_waits": {
-    "part": 0.000199696,
+    "part": 0.009147008,
     "check": 0.0,
-    "finish": 0.29160495
+    "finish": 0.31796428
    },
-   "device_samples": 639,
+   "device_samples": 635,
    "device_held_bytes": 256901120,
    "device_peak_bytes": 413138944
   },
@@ -1505,24 +1506,24 @@
    "index": 64,
    "job_id": "1cf565c51a6d7f4fb182451f40802874fba9c862dfe342e6d9bb8e00fb44b807",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.66,
-   "start": "2026-11-28T23:21:13.108633+00:00",
-   "end": "2026-11-28T23:21:21.768468+00:00",
-   "host_peak_bytes": 1925701632,
+   "wall_seconds": 8.451,
+   "start": "2026-11-30T20:17:37.591360+00:00",
+   "end": "2026-11-30T20:17:46.042243+00:00",
+   "host_peak_bytes": 1830658048,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 1.047937453,
-    "build": 6.263491383,
-    "upload": 1.162270115
+    "download": 1.042752459,
+    "build": 6.201583469,
+    "upload": 1.059335062
    },
    "upload_waits": {
-    "part": 0.000573301,
+    "part": 0.134090156,
     "check": 0.0,
-    "finish": 0.3194763
+    "finish": 0.332536873
    },
-   "device_samples": 172,
+   "device_samples": 168,
    "device_held_bytes": 256901120,
    "device_peak_bytes": 392167424
   },
@@ -1531,24 +1532,24 @@
    "index": 65,
    "job_id": "51db54dc69897b63de4dae7b02558971f3c5d943fb922d00ef7778535c00b18f",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.445,
-   "start": "2026-11-28T23:21:22.168076+00:00",
-   "end": "2026-11-28T23:21:29.613147+00:00",
-   "host_peak_bytes": 1541906432,
+   "wall_seconds": 7.042,
+   "start": "2026-11-30T20:17:46.403921+00:00",
+   "end": "2026-11-30T20:17:53.445687+00:00",
+   "host_peak_bytes": 1412890624,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.345093068,
-    "build": 5.9735952900000004,
-    "upload": 0.990067245
+    "download": 0.417970519,
+    "build": 5.842896444,
+    "upload": 0.705974442
    },
    "upload_waits": {
-    "part": 0.000290927,
+    "part": 0.0002829,
     "check": 0.0,
-    "finish": 0.303566042
+    "finish": 0.322111145
    },
-   "device_samples": 149,
+   "device_samples": 140,
    "device_held_bytes": 252706816,
    "device_peak_bytes": 392167424
   },
@@ -1557,24 +1558,24 @@
    "index": 66,
    "job_id": "400b3a19bed38219956a56bbefd0926b920a9b04a5f889ae902c2ac07750cc88",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.653,
-   "start": "2026-11-28T23:21:29.975317+00:00",
-   "end": "2026-11-28T23:21:38.628341+00:00",
-   "host_peak_bytes": 1925730304,
+   "wall_seconds": 8.456,
+   "start": "2026-11-30T20:17:53.809952+00:00",
+   "end": "2026-11-30T20:18:02.266395+00:00",
+   "host_peak_bytes": 1830498304,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 1.006398997,
-    "build": 6.188851248,
-    "upload": 1.205466719
+    "download": 1.023229946,
+    "build": 6.14542816,
+    "upload": 1.056401102
    },
    "upload_waits": {
-    "part": 0.000588283,
+    "part": 0.164379491,
     "check": 0.0,
-    "finish": 0.333474095
+    "finish": 0.381268038
    },
-   "device_samples": 173,
+   "device_samples": 169,
    "device_held_bytes": 248512512,
    "device_peak_bytes": 392167424
   },
@@ -1583,24 +1584,24 @@
    "index": 67,
    "job_id": "c26ba39112c490f2c68c168e7a4a3e19a460a4907046ae642dc59ecdc3ee8859",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.448,
-   "start": "2026-11-28T23:21:38.994335+00:00",
-   "end": "2026-11-28T23:21:46.442858+00:00",
-   "host_peak_bytes": 1541963776,
+   "wall_seconds": 7.042,
+   "start": "2026-11-30T20:18:02.630858+00:00",
+   "end": "2026-11-30T20:18:09.673245+00:00",
+   "host_peak_bytes": 1413328896,
    "file_name": "vectors.faiss",
    "run": 3,
    "process": 1,
    "seconds": {
-    "download": 0.348343672,
-    "build": 5.899764734,
-    "upload": 0.979011922
+    "download": 0.361730372,
+    "build": 5.848010897,
+    "upload": 0.707689645
    },
    "upload_waits": {
-    "part": 0.000299301,
+    "part": 0.001370122,
     "check": 0.0,
-    "finish": 0.308518194
+    "finish": 0.315857044
    },
-   "device_samples": 148,
+   "device_samples": 141,
    "device_held_bytes": 244318208,
    "device_peak_bytes": 392167424
   },
@@ -1609,24 +1610,24 @@
    "index": 68,
    "job_id": "6ab364a717cda6de4bbaf00bc8430ffac7f5d82984de175786d0293d21390d46",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 74.482,
-   "start": "2026-11-28T23:21:46.806982+00:00",
-   "end": "2026-11-28T23:23:01.288717+00:00",
-   "host_peak_bytes": 3137880064,
+   "wall_seconds": 73.882,
+   "start": "2026-11-30T20:18:10.033328+00:00",
+   "end": "2026-11-30T20:19:23.915009+00:00",
+   "host_peak_bytes": 3030487040,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.326926047,
-    "build": 73.047831082,
-    "upload": 0.984391865
+    "download": 0.366011363,
+    "build": 72.625937737,
+    "upload": 0.714547169
    },
    "upload_waits": {
-    "part": 0.000323025,
+    "part": 0.003016195,
     "check": 0.0,
-    "finish": 0.304476841
+    "finish": 0.323055056
    },
-   "device_samples": 1485,
+   "device_samples": 1473,
    "device_held_bytes": 240123904,
    "device_peak_bytes": 492830720
   },
@@ -1635,50 +1636,50 @@
    "index": 69,
    "job_id": "8e5903ffae7ab8590c28aec60e2d34a0331aac7a0653049852221e0ac29c6fb4",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 95.315,
-   "start": "2026-11-28T23:23:01.683920+00:00",
-   "end": "2026-11-28T23:24:36.998524+00:00",
-   "host_peak_bytes": 4469338112,
+   "wall_seconds": 95.324,
+   "start": "2026-11-30T20:19:24.306771+00:00",
+   "end": "2026-11-30T20:20:59.631118+00:00",
+   "host_peak_bytes": 4379275264,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 5.035735073,
-    "build": 86.668717039,
-    "upload": 3.242309551
+    "download": 5.654952293,
+    "build": 86.419594665,
+    "upload": 2.949221236
    },
    "upload_waits": {
-    "part": 0.002366834,
+    "part": 0.92209802,
     "check": 0.0,
-    "finish": 0.337198881
+    "finish": 0.384990417
    },
-   "device_samples": 1901,
+   "device_samples": 1902,
    "device_held_bytes": 240123904,
-   "device_peak_bytes": 819986432
+   "device_peak_bytes": 618659840
   },
   {
    "input": "cohere-ip-1000000x768-byte",
    "index": 70,
    "job_id": "db5cdd928d349d8e43a4e38c61d27a91ead79bf3dea410872411858bead1c5fd",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 89.267,
-   "start": "2026-11-28T23:24:37.386927+00:00",
-   "end": "2026-11-28T23:26:06.653458+00:00",
-   "host_peak_bytes": 2119692288,
+   "wall_seconds": 88.465,
+   "start": "2026-11-30T20:21:00.028989+00:00",
+   "end": "2026-11-30T20:22:28.494272+00:00",
+   "host_peak_bytes": 2074763264,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 1.338894815,
-    "build": 85.500577087,
-    "upload": 2.3483967789999998
+    "download": 1.427848905,
+    "build": 85.773292963,
+    "upload": 1.182268015
    },
    "upload_waits": {
-    "part": 0.000811951,
+    "part": 0.28982456,
     "check": 0.0,
-    "finish": 0.337160827
+    "finish": 0.315277569
    },
-   "device_samples": 1781,
+   "device_samples": 1765,
    "device_held_bytes": 235929600,
    "device_peak_bytes": 668991488
   },
@@ -1687,24 +1688,24 @@
    "index": 71,
    "job_id": "cdb216a7fccbc02e5b28398a4d5659582f054fc9457c5dd780da2ebcd77eba8c",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 125.478,
-   "start": "2026-11-28T23:26:07.038389+00:00",
-   "end": "2026-11-28T23:28:12.516430+00:00",
-   "host_peak_bytes": 4486688768,
+   "wall_seconds": 125.075,
+   "start": "2026-11-30T20:22:28.883204+00:00",
+   "end": "2026-11-30T20:24:33.957840+00:00",
+   "host_peak_bytes": 4379746304,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 5.163428087,
-    "build": 116.909998396,
-    "upload": 3.090403173
+    "download": 5.5832358079999995,
+    "build": 116.350678889,
+    "upload": 2.937660876
    },
    "upload_waits": {
-    "part": 0.010025072,
+    "part": 1.049977307,
     "check": 0.0,
-    "finish": 0.328003132
+    "finish": 0.350396987
    },
-   "device_samples": 2504,
+   "device_samples": 2495,
    "device_held_bytes": 231735296,
    "device_peak_bytes": 819986432
   },
@@ -1713,24 +1714,24 @@
    "index": 72,
    "job_id": "c72f3fb7857e6347d6d407206c38f3ab54bded2bf2dc9f8a96d59f9c202873b6",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 118.011,
-   "start": "2026-11-28T23:28:12.916643+00:00",
-   "end": "2026-11-28T23:30:10.927270+00:00",
-   "host_peak_bytes": 2120290304,
+   "wall_seconds": 118.218,
+   "start": "2026-11-30T20:24:34.352975+00:00",
+   "end": "2026-11-30T20:26:32.571133+00:00",
+   "host_peak_bytes": 2075545600,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 1.4061688700000001,
-    "build": 114.091221958,
-    "upload": 2.339410503
+    "download": 1.457294652,
+    "build": 115.266779383,
+    "upload": 1.248323496
    },
    "upload_waits": {
-    "part": 0.000754871,
+    "part": 0.232601569,
     "check": 0.0,
-    "finish": 0.319851784
+    "finish": 0.385003309
    },
-   "device_samples": 2354,
+   "device_samples": 2359,
    "device_held_bytes": 227540992,
    "device_peak_bytes": 668991488
   },
@@ -1739,24 +1740,24 @@
    "index": 73,
    "job_id": "e51287346e0e2e89096d68c3fdc770275a23b11be42efce511faa59c245204e4",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 68.985,
-   "start": "2026-11-28T23:30:11.313821+00:00",
-   "end": "2026-11-28T23:31:20.299255+00:00",
-   "host_peak_bytes": 5231362048,
+   "wall_seconds": 60.344,
+   "start": "2026-11-30T20:26:32.965297+00:00",
+   "end": "2026-11-30T20:27:33.309630+00:00",
+   "host_peak_bytes": 5147840512,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 6.994880889,
-    "build": 57.5278753,
-    "upload": 4.048215311
+    "download": 7.557065264,
+    "build": 48.93369963,
+    "upload": 3.474360454
    },
    "upload_waits": {
-    "part": 0.003422728,
+    "part": 1.234210954,
     "check": 0.0,
-    "finish": 0.342886609
+    "finish": 0.34253243
    },
-   "device_samples": 1376,
+   "device_samples": 1204,
    "device_held_bytes": 223346688,
    "device_peak_bytes": 1019215872
   },
@@ -1765,24 +1766,24 @@
    "index": 74,
    "job_id": "4cd42f01fc27826415afb1ab84436024a8cffe774b0f33b88d3e2da44ecd342d",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 161.052,
-   "start": "2026-11-28T23:31:20.686393+00:00",
-   "end": "2026-11-28T23:34:01.738211+00:00",
-   "host_peak_bytes": 5255200768,
+   "wall_seconds": 161.08,
+   "start": "2026-11-30T20:27:33.694473+00:00",
+   "end": "2026-11-30T20:30:14.774506+00:00",
+   "host_peak_bytes": 5147762688,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 6.728089521,
-    "build": 150.072146189,
-    "upload": 3.934134609
+    "download": 7.219448173,
+    "build": 149.978028886,
+    "upload": 3.478618494
    },
    "upload_waits": {
-    "part": 0.003679832,
+    "part": 1.25395984,
     "check": 0.0,
-    "finish": 0.384053901
+    "finish": 0.362877315
    },
-   "device_samples": 3212,
+   "device_samples": 3214,
    "device_held_bytes": 219152384,
    "device_peak_bytes": 1019215872
   },
@@ -1791,24 +1792,24 @@
    "index": 75,
    "job_id": "aa2afab7f7aa0071e1d6f92eb860da8759b9efb78177ef30c1306ea3b337d751",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 44.348,
-   "start": "2026-11-28T23:34:02.123943+00:00",
-   "end": "2026-11-28T23:34:46.471683+00:00",
-   "host_peak_bytes": 3078553600,
+   "wall_seconds": 43.934,
+   "start": "2026-11-30T20:30:15.162659+00:00",
+   "end": "2026-11-30T20:30:59.097063+00:00",
+   "host_peak_bytes": 2971123712,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.231936749,
-    "build": 43.019690731,
-    "upload": 0.873142998
+    "download": 0.28494794,
+    "build": 42.751483786,
+    "upload": 0.740655466
    },
    "upload_waits": {
-    "part": 0.000252792,
+    "part": 0.000185427,
     "check": 0.0,
-    "finish": 0.330624511
+    "finish": 0.391507104
    },
-   "device_samples": 884,
+   "device_samples": 876,
    "device_held_bytes": 214958080,
    "device_peak_bytes": 444596224
   },
@@ -1817,50 +1818,50 @@
    "index": 76,
    "job_id": "35d751df75179fec83ad23d19f5860e8cd2780ada47d007cc242279515a0dc59",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.339,
-   "start": "2026-11-28T23:34:46.857637+00:00",
-   "end": "2026-11-28T23:35:50.197164+00:00",
-   "host_peak_bytes": 2934484992,
+   "wall_seconds": 63.947,
+   "start": "2026-11-30T20:30:59.479375+00:00",
+   "end": "2026-11-30T20:32:03.426783+00:00",
+   "host_peak_bytes": 2843734016,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 2.491754189,
-    "build": 58.679463446,
-    "upload": 1.9654910989999999
+    "download": 3.159438696,
+    "build": 58.77518012,
+    "upload": 1.787029565
    },
    "upload_waits": {
-    "part": 0.001283597,
+    "part": 0.609347357,
     "check": 0.0,
-    "finish": 0.339797387
+    "finish": 0.339267114
    },
-   "device_samples": 1264,
+   "device_samples": 1276,
    "device_held_bytes": 214958080,
-   "device_peak_bytes": 411041792
+   "device_peak_bytes": 392167424
   },
   {
    "input": "ms-marco-ip-1000000x384-byte",
    "index": 77,
    "job_id": "242b448f66699b0adc88e964b90d228dca3a1bd46194985af19af98ed3b95736",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.523,
-   "start": "2026-11-28T23:35:50.579635+00:00",
-   "end": "2026-11-28T23:36:51.102408+00:00",
-   "host_peak_bytes": 1752576000,
+   "wall_seconds": 59.721,
+   "start": "2026-11-30T20:32:03.808549+00:00",
+   "end": "2026-11-30T20:33:03.529539+00:00",
+   "host_peak_bytes": 1691144192,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.796625641,
-    "build": 57.948618561,
-    "upload": 1.55176582
+    "download": 0.754797022,
+    "build": 57.829175851,
+    "upload": 0.966903962
    },
    "upload_waits": {
-    "part": 0.000464318,
+    "part": 0.120023113,
     "check": 0.0,
-    "finish": 0.323745607
+    "finish": 0.353621489
    },
-   "device_samples": 1208,
+   "device_samples": 1192,
    "device_held_bytes": 210763776,
    "device_peak_bytes": 392167424
   },
@@ -1869,50 +1870,50 @@
    "index": 78,
    "job_id": "e3531c1b84aa3cfc1335cc5402cd3065fc0db96f4ace17411e5e456215732b04",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 61.331,
-   "start": "2026-11-28T23:36:51.492065+00:00",
-   "end": "2026-11-28T23:37:52.823326+00:00",
-   "host_peak_bytes": 2917367808,
+   "wall_seconds": 60.939,
+   "start": "2026-11-30T20:33:03.917836+00:00",
+   "end": "2026-11-30T20:34:04.856799+00:00",
+   "host_peak_bytes": 2843328512,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 2.544667375,
-    "build": 56.46627768,
-    "upload": 2.025435659
+    "download": 2.737869221,
+    "build": 56.126097818,
+    "upload": 1.799246372
    },
    "upload_waits": {
-    "part": 0.006396633,
+    "part": 0.362184431,
     "check": 0.0,
-    "finish": 0.328755012
+    "finish": 0.379215582
    },
-   "device_samples": 1223,
+   "device_samples": 1216,
    "device_held_bytes": 206569472,
-   "device_peak_bytes": 411041792
+   "device_peak_bytes": 392167424
   },
   {
    "input": "ms-marco-l2-1000000x384-byte",
    "index": 79,
    "job_id": "b83087b6fc38f8c7c55e785230d5d80970ee19cdfa49a2bc0b51b33f86525053",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 57.701,
-   "start": "2026-11-28T23:37:53.211822+00:00",
-   "end": "2026-11-28T23:38:50.913325+00:00",
-   "host_peak_bytes": 1736294400,
+   "wall_seconds": 57.299,
+   "start": "2026-11-30T20:34:05.241477+00:00",
+   "end": "2026-11-30T20:35:02.540600+00:00",
+   "host_peak_bytes": 1691377664,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.813507251,
-    "build": 55.308079053,
-    "upload": 1.529579825
+    "download": 0.778429059,
+    "build": 55.323190818,
+    "upload": 0.962346529
    },
    "upload_waits": {
-    "part": 0.020420467,
+    "part": 0.094461535,
     "check": 0.0,
-    "finish": 0.296186895
+    "finish": 0.35523263
    },
-   "device_samples": 1151,
+   "device_samples": 1144,
    "device_held_bytes": 202375168,
    "device_peak_bytes": 392167424
   },
@@ -1921,24 +1922,24 @@
    "index": 80,
    "job_id": "912d74f2b7f60ea84de9ba0843ba70444e673433669014cf68d70a7a1b4788ce",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 32.07,
-   "start": "2026-11-28T23:38:51.296202+00:00",
-   "end": "2026-11-28T23:39:23.366103+00:00",
-   "host_peak_bytes": 3046625280,
+   "wall_seconds": 31.897,
+   "start": "2026-11-30T20:35:02.929005+00:00",
+   "end": "2026-11-30T20:35:34.826423+00:00",
+   "host_peak_bytes": 2938482688,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.2355239,
-    "build": 30.876009632,
-    "upload": 0.759826788
+    "download": 0.22425609,
+    "build": 30.789062717,
+    "upload": 0.662714817
    },
    "upload_waits": {
-    "part": 0.000201436,
+    "part": 0.000365599,
     "check": 0.0,
-    "finish": 0.282429891
+    "finish": 0.338679373
    },
-   "device_samples": 639,
+   "device_samples": 636,
    "device_held_bytes": 198180864,
    "device_peak_bytes": 413138944
   },
@@ -1947,24 +1948,24 @@
    "index": 81,
    "job_id": "6d994a24397b609f595855b04b5b0c4a1e0ed33daed977d7deafeeedfe2005bf",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.456,
-   "start": "2026-11-28T23:39:23.748714+00:00",
-   "end": "2026-11-28T23:39:32.204708+00:00",
-   "host_peak_bytes": 1876357120,
+   "wall_seconds": 8.454,
+   "start": "2026-11-30T20:35:35.211330+00:00",
+   "end": "2026-11-30T20:35:43.665544+00:00",
+   "host_peak_bytes": 1830952960,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.918108456,
-    "build": 6.243081718,
-    "upload": 1.190977936
+    "download": 1.016069877,
+    "build": 6.212321675,
+    "upload": 0.986558479
    },
    "upload_waits": {
-    "part": 0.000579928,
+    "part": 0.081618491,
     "check": 0.0,
-    "finish": 0.31547189
+    "finish": 0.313578521
    },
-   "device_samples": 169,
+   "device_samples": 168,
    "device_held_bytes": 198180864,
    "device_peak_bytes": 392167424
   },
@@ -1973,24 +1974,24 @@
    "index": 82,
    "job_id": "7d715935f6c113c53363d2f12fe1e1ee0a23b26383cbc2f22f9940fae7651bd6",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.446,
-   "start": "2026-11-28T23:39:32.599635+00:00",
-   "end": "2026-11-28T23:39:40.045826+00:00",
-   "host_peak_bytes": 1492406272,
+   "wall_seconds": 7.247,
+   "start": "2026-11-30T20:35:44.025957+00:00",
+   "end": "2026-11-30T20:35:51.273279+00:00",
+   "host_peak_bytes": 1413427200,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.34316191,
-    "build": 5.960776423,
-    "upload": 0.988571007
+    "download": 0.37018643,
+    "build": 5.912648552,
+    "upload": 0.735120962
    },
    "upload_waits": {
-    "part": 0.000305511,
+    "part": 0.000242372,
     "check": 0.0,
-    "finish": 0.298756398
+    "finish": 0.327983506
    },
-   "device_samples": 149,
+   "device_samples": 145,
    "device_held_bytes": 193986560,
    "device_peak_bytes": 392167424
   },
@@ -1999,24 +2000,24 @@
    "index": 83,
    "job_id": "7e8b2f1c8a2fd03e05ad762b829b87b0ebe71951993f49e9914f278c5ab866cd",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.651,
-   "start": "2026-11-28T23:39:40.400567+00:00",
-   "end": "2026-11-28T23:39:49.051774+00:00",
-   "host_peak_bytes": 1876701184,
+   "wall_seconds": 8.258,
+   "start": "2026-11-30T20:35:51.635997+00:00",
+   "end": "2026-11-30T20:35:59.894296+00:00",
+   "host_peak_bytes": 1830936576,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.961950559,
-    "build": 6.183239093,
-    "upload": 1.298870933
+    "download": 0.996813212,
+    "build": 6.129051379,
+    "upload": 1.006564456
    },
    "upload_waits": {
-    "part": 0.000603384,
+    "part": 0.11726005,
     "check": 0.0,
-    "finish": 0.345499164
+    "finish": 0.312247169
    },
-   "device_samples": 173,
+   "device_samples": 165,
    "device_held_bytes": 189792256,
    "device_peak_bytes": 392167424
   },
@@ -2025,24 +2026,24 @@
    "index": 84,
    "job_id": "8d9b3e10c2c15fcbe8004818cc45923307f5f24bc3aee36602be90b6f7e5c7c8",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.449,
-   "start": "2026-11-28T23:39:49.415254+00:00",
-   "end": "2026-11-28T23:39:56.863806+00:00",
-   "host_peak_bytes": 1492856832,
+   "wall_seconds": 7.249,
+   "start": "2026-11-30T20:36:00.257459+00:00",
+   "end": "2026-11-30T20:36:07.506052+00:00",
+   "host_peak_bytes": 1434578944,
    "file_name": "vectors.faiss",
    "run": 4,
    "process": 1,
    "seconds": {
-    "download": 0.35962837,
-    "build": 5.89196162,
-    "upload": 0.982995922
+    "download": 0.433278928,
+    "build": 5.858000883,
+    "upload": 0.732589077
    },
    "upload_waits": {
-    "part": 0.00029598,
+    "part": 0.000294442,
     "check": 0.0,
-    "finish": 0.283570358
+    "finish": 0.325124723
    },
-   "device_samples": 148,
+   "device_samples": 145,
    "device_held_bytes": 185597952,
    "device_peak_bytes": 392167424
   },
@@ -2051,24 +2052,24 @@
    "index": 85,
    "job_id": "14fef2aaab0ff41dece69b4c8ed2d0d7c93016e2e2905070bd73a51cedc233c3",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 74.483,
-   "start": "2026-11-28T23:39:57.227328+00:00",
-   "end": "2026-11-28T23:41:11.709973+00:00",
-   "host_peak_bytes": 3139026944,
+   "wall_seconds": 73.686,
+   "start": "2026-11-30T20:36:07.866700+00:00",
+   "end": "2026-11-30T20:37:21.552284+00:00",
+   "host_peak_bytes": 3081007104,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.325763914,
-    "build": 73.029006076,
-    "upload": 1.035412433
+    "download": 0.337616533,
+    "build": 72.555806578,
+    "upload": 0.714726264
    },
    "upload_waits": {
-    "part": 0.000222921,
+    "part": 0.02066153,
     "check": 0.0,
-    "finish": 0.397198198
+    "finish": 0.337546619
    },
-   "device_samples": 1485,
+   "device_samples": 1470,
    "device_held_bytes": 181403648,
    "device_peak_bytes": 492830720
   },
@@ -2077,24 +2078,24 @@
    "index": 86,
    "job_id": "15579d7ec45cc0c130756b109e50275c175c573fde23366d1acd7ff60e7d9c31",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 95.49,
-   "start": "2026-11-28T23:41:12.098667+00:00",
-   "end": "2026-11-28T23:42:47.588264+00:00",
-   "host_peak_bytes": 4453883904,
+   "wall_seconds": 94.913,
+   "start": "2026-11-30T20:37:21.942685+00:00",
+   "end": "2026-11-30T20:38:56.855459+00:00",
+   "host_peak_bytes": 4391964672,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 5.377985137,
-    "build": 86.544160807,
-    "upload": 3.281044211
+    "download": 5.443293513,
+    "build": 86.226344303,
+    "upload": 2.969255527
    },
    "upload_waits": {
-    "part": 0.002292856,
+    "part": 1.131611874,
     "check": 0.0,
-    "finish": 0.323431311
+    "finish": 0.438650865
    },
-   "device_samples": 1905,
+   "device_samples": 1893,
    "device_held_bytes": 181403648,
    "device_peak_bytes": 819986432
   },
@@ -2103,24 +2104,24 @@
    "index": 87,
    "job_id": "daf0a2df85653b0e737738a03797e3b851083c8794acdf543e246a1c423d2bf7",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 88.853,
-   "start": "2026-11-28T23:42:47.973278+00:00",
-   "end": "2026-11-28T23:44:16.826709+00:00",
-   "host_peak_bytes": 2119847936,
+   "wall_seconds": 87.256,
+   "start": "2026-11-30T20:38:57.239009+00:00",
+   "end": "2026-11-30T20:40:24.494804+00:00",
+   "host_peak_bytes": 2121285632,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 1.307481935,
-    "build": 84.927755572,
-    "upload": 2.377615588
+    "download": 1.460424983,
+    "build": 84.514875916,
+    "upload": 1.174315386
    },
    "upload_waits": {
-    "part": 0.000643703,
+    "part": 0.250117673,
     "check": 0.0,
-    "finish": 0.319156923
+    "finish": 0.317056036
    },
-   "device_samples": 1773,
+   "device_samples": 1741,
    "device_held_bytes": 177209344,
    "device_peak_bytes": 668991488
   },
@@ -2129,24 +2130,24 @@
    "index": 88,
    "job_id": "e4ad747857eee676924319ccb6ff3f1472793b42b24db45572500674d244cfc0",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 126.046,
-   "start": "2026-11-28T23:44:17.219074+00:00",
-   "end": "2026-11-28T23:46:23.265572+00:00",
-   "host_peak_bytes": 4471873536,
+   "wall_seconds": 124.668,
+   "start": "2026-11-30T20:40:24.876657+00:00",
+   "end": "2026-11-30T20:42:29.544425+00:00",
+   "host_peak_bytes": 4392624128,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 5.322512464,
-    "build": 117.288559004,
-    "upload": 3.1317417
+    "download": 5.245838705,
+    "build": 116.275844695,
+    "upload": 2.89885758
    },
    "upload_waits": {
-    "part": 0.002056454,
+    "part": 1.198355451,
     "check": 0.0,
-    "finish": 0.330132962
+    "finish": 0.370682084
    },
-   "device_samples": 2516,
+   "device_samples": 2487,
    "device_held_bytes": 173015040,
    "device_peak_bytes": 819986432
   },
@@ -2155,24 +2156,24 @@
    "index": 89,
    "job_id": "20b8e4b33cde5691c8d25559e0cd805e692270cc1bc56d6d20e63fcf555a05a7",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 119.392,
-   "start": "2026-11-28T23:46:23.649055+00:00",
-   "end": "2026-11-28T23:48:23.040808+00:00",
-   "host_peak_bytes": 2122178560,
+   "wall_seconds": 117.812,
+   "start": "2026-11-30T20:42:29.926945+00:00",
+   "end": "2026-11-30T20:44:27.738974+00:00",
+   "host_peak_bytes": 2067984384,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 1.333776045,
-    "build": 115.555941728,
-    "upload": 2.272139703
+    "download": 1.430047283,
+    "build": 115.118264998,
+    "upload": 1.186272362
    },
    "upload_waits": {
-    "part": 0.000629718,
+    "part": 0.23412718,
     "check": 0.0,
-    "finish": 0.284200459
+    "finish": 0.303553074
    },
-   "device_samples": 2383,
+   "device_samples": 2351,
    "device_held_bytes": 168820736,
    "device_peak_bytes": 668991488
   },
@@ -2181,24 +2182,24 @@
    "index": 90,
    "job_id": "db48a5cd89c623a147511a55c1a8fd706f0c80e475db88f2d62bd1eb9b67d4b7",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 71.196,
-   "start": "2026-11-28T23:48:23.418406+00:00",
-   "end": "2026-11-28T23:49:34.614258+00:00",
-   "host_peak_bytes": 5207011328,
+   "wall_seconds": 60.559,
+   "start": "2026-11-30T20:44:28.124139+00:00",
+   "end": "2026-11-30T20:45:28.682923+00:00",
+   "host_peak_bytes": 5106618368,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 6.184723159,
-    "build": 60.504671893,
-    "upload": 4.150097853
+    "download": 6.585285982,
+    "build": 50.046554471,
+    "upload": 3.526202835
    },
    "upload_waits": {
-    "part": 0.002659981,
+    "part": 1.46034115,
     "check": 0.0,
-    "finish": 0.381291159
+    "finish": 0.429298274
    },
-   "device_samples": 1420,
+   "device_samples": 1208,
    "device_held_bytes": 164626432,
    "device_peak_bytes": 1019215872
   },
@@ -2207,24 +2208,24 @@
    "index": 91,
    "job_id": "719e29b9224d6d048736a5f294f530a4d8cbceebf9989d7615609ff41f131c81",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 158.629,
-   "start": "2026-11-28T23:49:35.006874+00:00",
-   "end": "2026-11-28T23:52:13.635683+00:00",
-   "host_peak_bytes": 5257322496,
+   "wall_seconds": 160.866,
+   "start": "2026-11-30T20:45:29.076798+00:00",
+   "end": "2026-11-30T20:48:09.943010+00:00",
+   "host_peak_bytes": 5092483072,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 6.30611361,
-    "build": 148.332701131,
-    "upload": 3.698702993
+    "download": 7.099040307,
+    "build": 149.900647966,
+    "upload": 3.459205817
    },
    "upload_waits": {
-    "part": 0.00748626,
+    "part": 1.242945252,
     "check": 0.0,
-    "finish": 0.353103476
+    "finish": 0.346126213
    },
-   "device_samples": 3166,
+   "device_samples": 3210,
    "device_held_bytes": 160432128,
    "device_peak_bytes": 1019215872
   },
@@ -2233,24 +2234,24 @@
    "index": 92,
    "job_id": "77f05d28ffcef5835484a60efa09cc6ae241394de7a37d33d118c110baa2eb0c",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 44.142,
-   "start": "2026-11-28T23:52:14.026523+00:00",
-   "end": "2026-11-28T23:52:58.168868+00:00",
-   "host_peak_bytes": 3080904704,
+   "wall_seconds": 43.721,
+   "start": "2026-11-30T20:48:10.338282+00:00",
+   "end": "2026-11-30T20:48:54.059498+00:00",
+   "host_peak_bytes": 2915958784,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.225680247,
-    "build": 42.911703719,
-    "upload": 0.857007311
+    "download": 0.25119657,
+    "build": 42.781497375,
+    "upload": 0.660778693
    },
    "upload_waits": {
-    "part": 0.000238037,
+    "part": 0.000220376,
     "check": 0.0,
-    "finish": 0.312121068
+    "finish": 0.309052827
    },
-   "device_samples": 880,
+   "device_samples": 872,
    "device_held_bytes": 156237824,
    "device_peak_bytes": 444596224
   },
@@ -2259,24 +2260,24 @@
    "index": 93,
    "job_id": "e81fc537e433b7816896956ef0f8bc7ccc46001d74886b97bf558174c98cf09e",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 63.744,
-   "start": "2026-11-28T23:52:58.557951+00:00",
-   "end": "2026-11-28T23:54:02.302306+00:00",
-   "host_peak_bytes": 2952982528,
+   "wall_seconds": 63.547,
+   "start": "2026-11-30T20:48:54.449301+00:00",
+   "end": "2026-11-30T20:49:57.995926+00:00",
+   "host_peak_bytes": 2788347904,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 2.746093687,
-    "build": 58.715066223,
-    "upload": 2.07670405
+    "download": 2.756454148,
+    "build": 58.89341013,
+    "upload": 1.756725638
    },
    "upload_waits": {
-    "part": 0.037452639,
+    "part": 0.4398201,
     "check": 0.0,
-    "finish": 0.347943212
+    "finish": 0.339864384
    },
-   "device_samples": 1272,
+   "device_samples": 1268,
    "device_held_bytes": 156237824,
    "device_peak_bytes": 545259520
   },
@@ -2285,24 +2286,24 @@
    "index": 94,
    "job_id": "40b971b802daf96e0646c795a9b20a091988952b588950b6f64e43a9eb696564",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.119,
-   "start": "2026-11-28T23:54:02.686116+00:00",
-   "end": "2026-11-28T23:55:02.804654+00:00",
-   "host_peak_bytes": 1737560064,
+   "wall_seconds": 59.915,
+   "start": "2026-11-30T20:49:58.378076+00:00",
+   "end": "2026-11-30T20:50:58.293110+00:00",
+   "host_peak_bytes": 1640292352,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.802299223,
-    "build": 57.763991028,
-    "upload": 1.467684628
+    "download": 0.838362797,
+    "build": 57.879399657,
+    "upload": 0.958561388
    },
    "upload_waits": {
-    "part": 0.000501709,
+    "part": 0.070360595,
     "check": 0.0,
-    "finish": 0.282849945
+    "finish": 0.333965156
    },
-   "device_samples": 1200,
+   "device_samples": 1196,
    "device_held_bytes": 286261248,
    "device_peak_bytes": 392167424
   },
@@ -2311,24 +2312,24 @@
    "index": 95,
    "job_id": "5c1d2dd3567a09c19b598c4fcbecd78251e5effbc299a442bd963204f4ea6973",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 60.928,
-   "start": "2026-11-28T23:55:03.187085+00:00",
-   "end": "2026-11-28T23:56:04.115324+00:00",
-   "host_peak_bytes": 2952863744,
+   "wall_seconds": 61.127,
+   "start": "2026-11-30T20:50:58.680707+00:00",
+   "end": "2026-11-30T20:51:59.807308+00:00",
+   "host_peak_bytes": 2788438016,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 2.526998137,
-    "build": 56.198863347,
-    "upload": 1.893895259
+    "download": 2.654788716,
+    "build": 56.422467195,
+    "upload": 1.8029944150000001
    },
    "upload_waits": {
-    "part": 0.044948467,
+    "part": 0.384771447,
     "check": 0.0,
-    "finish": 0.336630668
+    "finish": 0.343552307
    },
-   "device_samples": 1215,
+   "device_samples": 1219,
    "device_held_bytes": 282066944,
    "device_peak_bytes": 411041792
   },
@@ -2337,24 +2338,24 @@
    "index": 96,
    "job_id": "0d5548a409a8e1566e29e4335d84624365cfd648c22baab599a860d75972bc7d",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 57.903,
-   "start": "2026-11-28T23:56:04.498004+00:00",
-   "end": "2026-11-28T23:57:02.400689+00:00",
-   "host_peak_bytes": 1738108928,
+   "wall_seconds": 57.311,
+   "start": "2026-11-30T20:52:00.195160+00:00",
+   "end": "2026-11-30T20:52:57.505734+00:00",
+   "host_peak_bytes": 1657257984,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.779221098,
-    "build": 55.339324288,
-    "upload": 1.584528459
+    "download": 0.877353452,
+    "build": 55.340048252,
+    "upload": 0.910190026
    },
    "upload_waits": {
-    "part": 0.000496605,
+    "part": 0.113991998,
     "check": 0.0,
-    "finish": 0.282461005
+    "finish": 0.314047666
    },
-   "device_samples": 1155,
+   "device_samples": 1144,
    "device_held_bytes": 277872640,
    "device_peak_bytes": 392167424
   },
@@ -2363,24 +2364,24 @@
    "index": 97,
    "job_id": "48c810fe0e4916a0cfe9dde5daf4e07e25b8066ae28555f86f6c07e1a1ec4928",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 32.081,
-   "start": "2026-11-28T23:57:02.787024+00:00",
-   "end": "2026-11-28T23:57:34.868102+00:00",
-   "host_peak_bytes": 3048468480,
+   "wall_seconds": 31.686,
+   "start": "2026-11-30T20:52:57.895501+00:00",
+   "end": "2026-11-30T20:53:29.581188+00:00",
+   "host_peak_bytes": 2884534272,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.216355269,
-    "build": 30.887310223,
-    "upload": 0.791088803
+    "download": 0.222896963,
+    "build": 30.789168377,
+    "upload": 0.594710549
    },
    "upload_waits": {
-    "part": 0.000187566,
+    "part": 0.003204033,
     "check": 0.0,
-    "finish": 0.290479099
+    "finish": 0.287743834
    },
-   "device_samples": 639,
+   "device_samples": 632,
    "device_held_bytes": 273678336,
    "device_peak_bytes": 413138944
   },
@@ -2389,24 +2390,24 @@
    "index": 98,
    "job_id": "62de49d18f9e2a04ea16a943e572f95b4963597c2ce0415b593d44ca3ebca1eb",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.655,
-   "start": "2026-11-28T23:57:35.255557+00:00",
-   "end": "2026-11-28T23:57:43.910309+00:00",
-   "host_peak_bytes": 1907265536,
+   "wall_seconds": 8.453,
+   "start": "2026-11-30T20:53:29.967876+00:00",
+   "end": "2026-11-30T20:53:38.420679+00:00",
+   "host_peak_bytes": 1780850688,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.998831523,
-    "build": 6.25478006,
-    "upload": 1.215516883
+    "download": 1.049236847,
+    "build": 6.17205584,
+    "upload": 0.997084718
    },
    "upload_waits": {
-    "part": 0.000529937,
+    "part": 0.163377005,
     "check": 0.0,
-    "finish": 0.330320159
+    "finish": 0.321046178
    },
-   "device_samples": 173,
+   "device_samples": 169,
    "device_held_bytes": 273678336,
    "device_peak_bytes": 392167424
   },
@@ -2415,24 +2416,24 @@
    "index": 99,
    "job_id": "00a22d240a787cc2e5f973e475d3d8fc8a55d9e5782a64ada5531dba6d00fc52",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.445,
-   "start": "2026-11-28T23:57:44.270738+00:00",
-   "end": "2026-11-28T23:57:51.715657+00:00",
-   "host_peak_bytes": 1493929984,
+   "wall_seconds": 7.04,
+   "start": "2026-11-30T20:53:38.781597+00:00",
+   "end": "2026-11-30T20:53:45.821181+00:00",
+   "host_peak_bytes": 1363628032,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.369694279,
-    "build": 5.9394236,
-    "upload": 0.990456954
+    "download": 0.367219055,
+    "build": 5.888815146,
+    "upload": 0.679678176
    },
    "upload_waits": {
-    "part": 0.000306534,
+    "part": 0.000252615,
     "check": 0.0,
-    "finish": 0.307390353
+    "finish": 0.310107505
    },
-   "device_samples": 149,
+   "device_samples": 140,
    "device_held_bytes": 269484032,
    "device_peak_bytes": 392167424
   },
@@ -2441,24 +2442,24 @@
    "index": 100,
    "job_id": "bfcc01e2c449807667ca186c8601a692ad924c7246e98679c9525bb43f3c939b",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 8.652,
-   "start": "2026-11-28T23:57:52.080511+00:00",
-   "end": "2026-11-28T23:58:00.732334+00:00",
-   "host_peak_bytes": 1890574336,
+   "wall_seconds": 8.261,
+   "start": "2026-11-30T20:53:46.183379+00:00",
+   "end": "2026-11-30T20:53:54.444197+00:00",
+   "host_peak_bytes": 1781198848,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.964470291,
-    "build": 6.16482576,
-    "upload": 1.295614229
+    "download": 1.034375414,
+    "build": 6.116490472,
+    "upload": 0.984641403
    },
    "upload_waits": {
-    "part": 0.00054202,
+    "part": 0.139180984,
     "check": 0.0,
-    "finish": 0.332745798
+    "finish": 0.300963848
    },
-   "device_samples": 172,
+   "device_samples": 165,
    "device_held_bytes": 265289728,
    "device_peak_bytes": 392167424
   },
@@ -2467,30 +2468,30 @@
    "index": 101,
    "job_id": "ab0a28dac26d50b909410393cafdf6e82bf9c31c07264199896269e0b28a1510",
    "task_status": "COMPLETED_INDEX_BUILD",
-   "wall_seconds": 7.447,
-   "start": "2026-11-28T23:58:01.095633+00:00",
-   "end": "2026-11-28T23:58:08.542212+00:00",
-   "host_peak_bytes": 1494081536,
+   "wall_seconds": 7.043,
+   "start": "2026-11-30T20:53:54.809557+00:00",
+   "end": "2026-11-30T20:54:01.852597+00:00",
+   "host_peak_bytes": 1380196352,
    "file_name": "vectors.faiss",
    "run": 5,
    "process": 1,
    "seconds": {
-    "download": 0.348989975,
-    "build": 5.89141291,
-    "upload": 1.038466339
+    "download": 0.347344034,
+    "build": 5.825072178,
+    "upload": 0.698171409
    },
    "upload_waits": {
-    "part": 0.000294624,
+    "part": 0.006336015,
     "check": 0.0,
-    "finish": 0.294120732
+    "finish": 0.315488333
    },
-   "device_samples": 148,
+   "device_samples": 141,
    "device_held_bytes": 261095424,
    "device_peak_bytes": 392167424
   }
  ],
  "service_starts": [
-  "2026-11-28T22:14:58.769901+00:00"
+  "2026-11-30T19:09:23.805153+00:00"
  ],
- "ended": "2026-11-28T23:58:26.967174+00:00"
+ "ended": "2026-11-30T20:54:20.228552+00:00"
 }

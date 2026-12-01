@@ -278,7 +278,7 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 
 - **Software:** Ubuntu 24.04, driver 595.91.07 and Docker 29.7.2.
 - **S3:** a bucket in the instance's region, us-east-2, reached through the instance's role.
-- **Services:** knn-builder's 1.4.0 image (1.5.0 for each host's single builds) and the upstream image of the laptop's later round (digest `e8fecaef…`, commit ea7db9f), with `GPU_MEMORY_LIMIT` set to the GPU's memory. The upstream service ran on its default `MAX_WORKERS=2` through every phase without the crash it has under WSL2.
+- **Services:** knn-builder's 1.4.0 image (for the single builds, 1.5.1 on the T4 host and 1.5.0 on the A10G host) and the upstream image of the laptop's later round (digest `e8fecaef…`, commit ea7db9f), with `GPU_MEMORY_LIMIT` set to the GPU's memory. The upstream service ran on its default `MAX_WORKERS=2` through every phase without the crash it has under WSL2.
 - **Method:** the inputs and metrics of the laptop's tables, with five builds of each input and five rounds of eight concurrent jobs. Recall is by knn-inspect 0.18.0.
 
 #### g4dn.2xlarge (Tesla T4)
@@ -286,7 +286,7 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 - **Host:** an NVIDIA Tesla T4 (16 GB), 8 vCPUs of an Intel Xeon Platinum 8259CL and 32 GB of memory.
 - **Phases:** single builds, concurrent rounds, and four jobs in flight for an hour.
 - **Timing:** each round on its own instance of this type, all with the same AMI in the same zone.
-  - The single builds in the tables ran on 1.5.0, knn-builder's and then the upstream service's, one after the other on one instance.
+  - The single builds in the tables ran on 1.5.1, knn-builder's and then the upstream service's, one after the other on one instance.
   - The jobs under load ran on 1.4.0, on the first instance, with that round's single builds, the upstream service's a day before knn-builder's.
   - The writer runs ran on 1.5.0 and 1.5.1's code, on another instance.
 - **No burst:** a burst job has 90 s, and on this host one build of cohere-768 in L2 (as float or as byte) or of gist-960 in L2 takes longer than that on either service.
@@ -295,12 +295,12 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 
 | Input | Service | Builds | Latency s | Steps s | Download s | Build s | Upload s | Host peak GB | Device peak GB | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cohere-hamming-1000000x768-binary` | knn-builder | 5 | 74.5 | 74.4 | 0.3 | 73.0 | 1.0 | 3.14 | 0.49 | 0.965 |
-| `cohere-hamming-1000000x768-binary` | upstream | 5 | 84.6 | 84.4 | 0.8 | 82.8 | 0.9 | 3.63 | 0.62 | 0.965 |
-| `ms-marco-hamming-1000000x384-binary` | knn-builder | 5 | 44.3 | 44.1 | 0.3 | 43.0 | 0.9 | 3.08 | 0.44 | 0.988 |
-| `ms-marco-hamming-1000000x384-binary` | upstream | 5 | 54.5 | 54.3 | 0.9 | 52.7 | 0.7 | 3.59 | 0.57 | 0.988 |
-| `sift-hamming-1000000x128-binary` | knn-builder | 5 | 32.1 | 31.9 | 0.2 | 30.9 | 0.8 | 3.05 | 0.41 | 1.000 |
-| `sift-hamming-1000000x128-binary` | upstream | 5 | 42.2 | 42.1 | 0.4 | 41.0 | 0.7 | 3.55 | 0.54 | 1.000 |
+| `cohere-hamming-1000000x768-binary` | knn-builder | 5 | 73.7 | 73.6 | 0.3 | 72.6 | 0.7 | 3.05 | 0.49 | 0.966 |
+| `cohere-hamming-1000000x768-binary` | upstream | 5 | 84.4 | 84.2 | 0.8 | 82.5 | 0.8 | 3.60 | 0.62 | 0.964 |
+| `ms-marco-hamming-1000000x384-binary` | knn-builder | 5 | 43.9 | 43.7 | 0.3 | 42.8 | 0.7 | 2.97 | 0.44 | 0.999 |
+| `ms-marco-hamming-1000000x384-binary` | upstream | 5 | 54.4 | 54.2 | 0.9 | 52.5 | 0.8 | 3.57 | 0.57 | 0.989 |
+| `sift-hamming-1000000x128-binary` | knn-builder | 5 | 31.9 | 31.8 | 0.2 | 30.8 | 0.7 | 2.93 | 0.41 | 1.000 |
+| `sift-hamming-1000000x128-binary` | upstream | 5 | 42.1 | 42.0 | 0.4 | 40.9 | 0.7 | 3.52 | 0.54 | 1.000 |
 
 | Service | Concurrent jobs | Built | Latency p50 s | p99 s | Sustained | Jobs per hour |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -311,18 +311,18 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 
 | Input | Service | Builds | Latency s | Steps s | Download s | Build s | Upload s | Host peak GB | Device peak GB | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cohere-ip-1000000x768-byte` | knn-builder | 5 | 89.3 | 89.2 | 1.4 | 85.5 | 2.4 | 2.12 | 0.67 | 0.938 |
-| `cohere-ip-1000000x768-byte` | upstream | 5 | 93.0 | 92.8 | 2.5 | 88.4 | 1.9 | 3.90 | 0.72 | 0.951 |
-| `cohere-l2-1000000x768-byte` | knn-builder | 5 | 118.3 | 118.0 | 1.4 | 114.2 | 2.3 | 2.12 | 0.67 | 0.959 |
-| `cohere-l2-1000000x768-byte` | upstream | 5 | 131.0 | 130.8 | 2.5 | 126.6 | 1.9 | 3.92 | 0.72 | 0.955 |
-| `ms-marco-ip-1000000x384-byte` | knn-builder | 5 | 60.5 | 60.3 | 0.8 | 57.9 | 1.6 | 1.73 | 0.39 | 0.984 |
-| `ms-marco-ip-1000000x384-byte` | upstream | 5 | 62.8 | 62.6 | 1.4 | 60.0 | 1.3 | 3.15 | 0.56 | 0.987 |
-| `ms-marco-l2-1000000x384-byte` | knn-builder | 5 | 57.9 | 57.7 | 0.8 | 55.4 | 1.5 | 1.74 | 0.39 | 0.989 |
-| `ms-marco-l2-1000000x384-byte` | upstream | 5 | 60.3 | 60.1 | 1.4 | 57.5 | 1.3 | 3.15 | 0.56 | 0.989 |
-| `sift-ip-1000000x128-byte` | knn-builder | 5 | 7.4 | 7.3 | 0.4 | 6.0 | 1.0 | 1.49 | 0.39 | 0.641 |
-| `sift-ip-1000000x128-byte` | upstream | 5 | 9.2 | 9.0 | 0.9 | 7.4 | 0.8 | 2.64 | 0.56 | 0.659 |
-| `sift-l2-1000000x128-byte` | knn-builder | 5 | 7.4 | 7.2 | 0.3 | 5.9 | 1.0 | 1.49 | 0.39 | 0.997 |
-| `sift-l2-1000000x128-byte` | upstream | 5 | 9.2 | 9.0 | 0.9 | 7.4 | 0.8 | 2.64 | 0.56 | 0.999 |
+| `cohere-ip-1000000x768-byte` | knn-builder | 5 | 88.3 | 88.2 | 1.4 | 85.5 | 1.2 | 2.07 | 0.67 | 0.955 |
+| `cohere-ip-1000000x768-byte` | upstream | 5 | 93.1 | 92.9 | 2.5 | 88.4 | 1.8 | 3.89 | 0.72 | 0.945 |
+| `cohere-l2-1000000x768-byte` | knn-builder | 5 | 118.0 | 117.9 | 1.5 | 115.2 | 1.2 | 2.08 | 0.67 | 0.963 |
+| `cohere-l2-1000000x768-byte` | upstream | 5 | 130.8 | 130.5 | 2.4 | 126.3 | 1.8 | 3.89 | 0.72 | 0.969 |
+| `ms-marco-ip-1000000x384-byte` | knn-builder | 5 | 59.7 | 59.6 | 0.8 | 57.8 | 1.0 | 1.69 | 0.39 | 0.983 |
+| `ms-marco-ip-1000000x384-byte` | upstream | 5 | 62.8 | 62.6 | 1.3 | 60.0 | 1.3 | 3.12 | 0.56 | 0.977 |
+| `ms-marco-l2-1000000x384-byte` | knn-builder | 5 | 57.3 | 57.2 | 0.9 | 55.4 | 0.9 | 1.69 | 0.39 | 0.987 |
+| `ms-marco-l2-1000000x384-byte` | upstream | 5 | 60.3 | 60.1 | 1.4 | 57.5 | 1.3 | 3.12 | 0.56 | 0.991 |
+| `sift-ip-1000000x128-byte` | knn-builder | 5 | 7.0 | 7.0 | 0.4 | 5.9 | 0.7 | 1.41 | 0.39 | 0.686 |
+| `sift-ip-1000000x128-byte` | upstream | 5 | 9.1 | 9.0 | 0.9 | 7.3 | 0.8 | 2.61 | 0.56 | 0.679 |
+| `sift-l2-1000000x128-byte` | knn-builder | 5 | 7.0 | 6.9 | 0.4 | 5.8 | 0.7 | 1.41 | 0.39 | 0.997 |
+| `sift-l2-1000000x128-byte` | upstream | 5 | 9.1 | 8.9 | 0.9 | 7.3 | 0.7 | 2.61 | 0.56 | 0.998 |
 
 | Service | Concurrent jobs | Built | Latency p50 s | p99 s | Sustained | Jobs per hour |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -333,48 +333,49 @@ The same benchmark on two cloud hosts, on Linux without WSL2 and against S3 itse
 
 | Input | Service | Builds | Latency s | Steps s | Download s | Build s | Upload s | Host peak GB | Device peak GB | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cohere-ip-1000000x768` | knn-builder | 5 | 95.5 | 95.2 | 5.2 | 86.7 | 3.3 | 4.44 | 0.82 | 0.954 |
-| `cohere-ip-1000000x768` | upstream | 5 | 105.8 | 105.3 | 9.9 | 90.6 | 5.0 | 8.51 | 0.87 | 0.941 |
-| `cohere-l2-1000000x768` | knn-builder | 5 | 125.5 | 125.3 | 5.3 | 116.9 | 3.2 | 4.47 | 0.82 | 0.956 |
-| `cohere-l2-1000000x768` | upstream | 5 | 144.9 | 144.5 | 9.9 | 129.7 | 5.1 | 8.53 | 0.87 | 0.959 |
-| `gist-ip-1000000x960` | knn-builder | 5 | 69.0 | 68.6 | 6.3 | 57.5 | 4.0 | 5.23 | 1.02 | 0.990 |
-| `gist-ip-1000000x960` | upstream | 5 | 78.8 | 78.1 | 12.0 | 60.6 | 6.2 | 10.06 | 1.07 | 0.938 |
-| `gist-l2-1000000x960` | knn-builder | 5 | 160.9 | 160.5 | 6.7 | 149.7 | 3.9 | 5.25 | 1.02 | 0.943 |
-| `gist-l2-1000000x960` | upstream | 5 | 187.4 | 186.8 | 12.2 | 168.4 | 6.1 | 10.06 | 1.07 | 0.953 |
-| `ms-marco-ip-1000000x384` | knn-builder | 5 | 63.7 | 63.5 | 2.6 | 58.7 | 2.0 | 2.93 | 0.41 | 0.982 |
-| `ms-marco-ip-1000000x384` | upstream | 5 | 70.2 | 69.8 | 5.0 | 61.7 | 3.0 | 5.45 | 0.56 | 0.979 |
-| `ms-marco-l2-1000000x384` | knn-builder | 5 | 61.3 | 61.0 | 2.5 | 56.5 | 2.0 | 2.92 | 0.41 | 0.980 |
-| `ms-marco-l2-1000000x384` | upstream | 5 | 67.8 | 67.6 | 5.0 | 59.3 | 3.1 | 5.45 | 0.56 | 0.980 |
-| `sift-ip-1000000x128` | knn-builder | 5 | 8.7 | 8.5 | 1.0 | 6.3 | 1.2 | 1.91 | 0.39 | 0.992 |
-| `sift-ip-1000000x128` | upstream | 5 | 11.6 | 11.4 | 2.0 | 8.0 | 1.3 | 3.41 | 0.56 | 0.984 |
-| `sift-l2-1000000x128` | knn-builder | 5 | 8.7 | 8.4 | 1.0 | 6.2 | 1.2 | 1.90 | 0.39 | 0.997 |
-| `sift-l2-1000000x128` | upstream | 5 | 11.2 | 11.0 | 1.8 | 7.9 | 1.3 | 3.41 | 0.56 | 0.996 |
+| `cohere-ip-1000000x768` | knn-builder | 5 | 95.3 | 95.0 | 5.7 | 86.4 | 2.9 | 4.39 | 0.62 | 0.954 |
+| `cohere-ip-1000000x768` | upstream | 5 | 105.1 | 104.6 | 9.0 | 90.7 | 4.7 | 8.50 | 0.87 | 0.956 |
+| `cohere-l2-1000000x768` | knn-builder | 5 | 125.1 | 124.9 | 5.5 | 116.4 | 2.9 | 4.39 | 0.82 | 0.970 |
+| `cohere-l2-1000000x768` | upstream | 5 | 144.7 | 144.2 | 8.9 | 129.8 | 4.9 | 8.50 | 0.87 | 0.971 |
+| `gist-ip-1000000x960` | knn-builder | 5 | 64.0 | 63.6 | 7.1 | 53.3 | 3.5 | 5.15 | 1.02 | 0.961 |
+| `gist-ip-1000000x960` | upstream | 5 | 82.7 | 82.2 | 11.7 | 64.4 | 5.9 | 10.04 | 1.07 | 0.987 |
+| `gist-l2-1000000x960` | knn-builder | 5 | 160.9 | 160.6 | 7.1 | 150.0 | 3.5 | 5.15 | 1.02 | 0.958 |
+| `gist-l2-1000000x960` | upstream | 5 | 186.2 | 185.2 | 10.6 | 168.5 | 5.9 | 10.04 | 1.07 | 0.948 |
+| `ms-marco-ip-1000000x384` | knn-builder | 5 | 63.8 | 63.6 | 2.8 | 58.8 | 1.8 | 2.84 | 0.41 | 0.976 |
+| `ms-marco-ip-1000000x384` | upstream | 5 | 69.8 | 69.4 | 4.9 | 61.8 | 2.9 | 5.43 | 0.56 | 0.981 |
+| `ms-marco-l2-1000000x384` | knn-builder | 5 | 61.1 | 60.9 | 2.7 | 56.3 | 1.8 | 2.84 | 0.41 | 0.968 |
+| `ms-marco-l2-1000000x384` | upstream | 5 | 67.3 | 67.0 | 4.7 | 59.3 | 2.9 | 5.43 | 0.56 | 0.980 |
+| `sift-ip-1000000x128` | knn-builder | 5 | 8.5 | 8.2 | 1.0 | 6.2 | 1.0 | 1.83 | 0.39 | 0.986 |
+| `sift-ip-1000000x128` | upstream | 5 | 11.6 | 11.3 | 2.1 | 7.9 | 1.4 | 3.38 | 0.56 | 0.988 |
+| `sift-l2-1000000x128` | knn-builder | 5 | 8.3 | 8.1 | 1.0 | 6.1 | 1.0 | 1.83 | 0.39 | 0.998 |
+| `sift-l2-1000000x128` | upstream | 5 | 11.3 | 11.0 | 1.9 | 7.9 | 1.3 | 3.38 | 0.56 | 0.997 |
 
 | Service | Concurrent jobs | Built | Latency p50 s | p99 s | Sustained | Jobs per hour |
 | --- | --- | --- | --- | --- | --- | --- |
 | knn-builder | 8 x 5 | 40 of 40 | 347.5 | 593.0 | 4 in flight for 3600 s | 49.0 |
 | upstream | 8 x 5 | 40 of 40 | 441.6 | 622.9 | 4 in flight for 3600 s | 48.0 |
 
-**Single builds.** knn-builder finishes all 17 inputs sooner, by 4% (ms-marco-384 as byte in inner product) to 25% (sift-128 as float in inner product).
+**Single builds.** knn-builder finishes all 17 inputs sooner, by 5% (ms-marco-384 as byte in L2) to 27% (sift-128 as float in inner product).
 
-- **Build:** 3 to 25% shorter, and 2 to 24% without the upstream's write (0.1 to 1.9 s of its Build).
-- **Download:** 30 to 60% of the upstream's time.
-- **Upload:** knn-builder's Upload includes writing the file, the upstream's does not.
-  - Float files: 7 to 37% shorter as the columns stand (gist-960's 4.12 GB file: 3.9 s against 6.1 s), and 26 to 51% shorter than the upstream's write and upload together.
-  - Byte and binary files: 11 to 30% longer as the columns stand, and within 0.07 s of the upstream's write and upload together. 1.5.0 did not shorten these uploads ("Upload parts" below); 1.5.1 does ("The writer on S3" below).
+- **Build:** 3 to 25% shorter, and 3 to 24% without the upstream's write (0.1 to 1.9 s of its Build).
+- **Download:** 31 to 67% of the upstream's time.
+- **Upload:** shorter on all 17 inputs, where 1.4.0's was longer on all of them ("Upload parts" and "The writer on S3" below). knn-builder's Upload includes writing the file, the upstream's does not.
+  - Float files: 25 to 41% shorter as the columns stand (gist-960's 4.12 GB file: 3.5 s against 5.9 s), and 40 to 55% shorter than the upstream's write and upload together.
+  - Byte and binary files: 3 to 34% shorter as the columns stand (by 0.02 to 0.04 s on sift-128's files, and by 0.6 s on cohere-768's 1.05 GB byte file), and 18 to 47% shorter than the upstream's write and upload together.
   - The laptop's tables have float indexes of 1.5 GB or more uploaded in 18 to 25% of the upstream's time; those uploads went to LocalStack on the same machine and these go to S3.
-- **Host memory:** 43 to 48% less on float and byte inputs (5.25 GB against 10.06 GB for gist-960 in L2) and 13 to 14% less on binary.
-- **Device memory:** 0.05 GB lower on cohere-768 and gist-960 as float and byte inputs and 0.13 to 0.17 GB lower on the rest, as on the laptop.
-- **Recall:** within 0.018 of the upstream's, except gist-960 in inner product: 0.990 against 0.938. Each recall is of one build's index, and the upstream's build of this input scored 0.986 in 1.4.0's round. sift-128 as byte in inner product is low on both services (0.641 and 0.659), as on the laptop.
+- **Host memory:** 46 to 49% less on float and byte inputs (5.15 GB against 10.04 GB for gist-960) and 15 to 17% less on binary.
+- **Device memory:** 0.05 GB lower on cohere-768 and gist-960 as float and byte inputs and 0.13 to 0.17 GB lower on the rest, as on the laptop. knn-builder's peak on cohere-768 as float read at more than one level in this round. In inner product it read 0.62 GB on three builds and 0.82 GB on two, so that median is 0.25 GB lower. In L2 it read 0.62, 0.82 and 0.95 GB, without moving the median.
+- **Recall:** within 0.012 of the upstream's, except gist-960 in inner product: 0.961 against 0.987. Each recall is of one build's index, and this input's moves from build to build: it was 0.990 against 0.938 in 1.5.0's round. sift-128 as byte in inner product is low on both services (0.686 and 0.679), as on the laptop.
 - **Latency and steps** agree, since no status came late: within 0.5 s on each of knn-builder's 85 builds and within 1 s on each of the upstream's.
 
 Against 1.4.0's round on the first instance:
 
-- **Build:** within 2% on knn-builder and 3% on the upstream service, input by input.
-- **Upload:** knn-builder's float uploads take 41 to 47% less on the files of 1.8 GB or more, and 25 to 26% less on sift-128's 0.79 GB. Its byte and binary uploads are within 0.08 s of what they took.
-- **The upstream's uploads** of the files over 1 GB take 9 to 17% longer, on the same image, and its downloads 6% longer at the median. Why was not measured. It ran after knn-builder's builds in this round and before them in 1.4.0's. Each service's uploads are compared with the other's within one round.
+- **Build:** within 1% on knn-builder and 1.5% on the upstream service, input by input, except gist-960 in inner product. Its builds vary on this host: 48.9 to 63.1 s on knn-builder and 56.0 to 78.5 s on the upstream service in this round, and 49.4 to 62.7 s and 61.8 to 68.1 s in 1.4.0's.
+- **Upload:** knn-builder's float uploads take 47 to 53% less on the files of 1.8 GB or more, and 39% less on sift-128's 0.79 GB. Its byte and binary uploads take 19 to 48% less.
+- **Host memory:** knn-builder's peaks are 0.04 to 0.12 GB lower, and 0.04 to 0.11 GB lower than in 1.5.0's round. The upstream's are 0.01 to 0.03 GB lower than in either. Why was not measured.
+- **The upstream's uploads** of the files over 1 GB take 4 to 12% longer, on the same image, and its downloads 3% longer at the median. Why was not measured. It ran after knn-builder's builds in this round and before them in 1.4.0's. Each service's uploads are compared with the other's within one round.
 
-On this host an L2 build of the larger inputs takes far longer than an inner-product build, which it does not on the laptop. gist-960 takes 149.7 s in L2 against 57.5 s in inner product on knn-builder, and 168.4 s against 60.6 s on the upstream service. cohere-768 as float takes 116.9 s against 86.7 s, and 129.7 s against 90.6 s.
+On this host an L2 build of the larger inputs takes far longer than an inner-product build, which it does not on the laptop. gist-960 takes 150.0 s in L2 against 53.3 s in inner product on knn-builder, and 168.5 s against 64.4 s on the upstream service. cohere-768 as float takes 116.4 s against 86.4 s, and 129.8 s against 90.7 s. gist-960's inner-product times are medians of builds that vary, from 48.9 to 63.1 s and from 56.0 to 78.5 s; every one is far shorter than an L2 build.
 
 **Under load.** These jobs ran on 1.4.0, and the single-build figures in this part and the next are of 1.4.0's round, in `single-1.4.0/` of the records. The two services are closer here than on the laptop, where the upstream service had one worker.
 
@@ -390,7 +391,7 @@ Building two at once pays off for binary inputs only. By the upstream service's 
 
 - The first single build of each took 8 to 10% longer than the four after it: 127.3 s against 114.9 to 116.5 s for cohere-768 as float, and 163.3 s against 148.6 to 149.7 s for gist-960.
 - All 45 of their builds under load took the longer time (medians of 126.1 s and 163.1 s).
-- 1.5.0's single builds show the same: 126.2 s against 116.2 to 117.3 s, and 160.6 s against 148.3 to 150.1 s.
+- 1.5.1's single builds show the same: 127.8 s against 115.9 to 116.7 s, and 162.2 s against 149.2 to 150.1 s.
 
 The slower builds are the ones that ran while the host was busy. Before each first single build, the runner had just fetched the previous job's file, writing 1.05 to 4.12 GB to the instance's disk; the later single builds follow one another with nothing in between. Under load, other jobs' transfers run beside the build. cohere-768's inner-product builds do not show this: all are within 4 s of one another, single and under load. What on the host slows the L2 builds was not measured. At the slower speed they are within 4% of the upstream service's builds (medians of 129.5 s and 169.5 s), and the upstream service's five single builds of each are within 3 s of one another.
 
@@ -412,10 +413,10 @@ The slower builds are the ones that ran while the host was busy. Before each fir
 
 The upstream service's uploads of these files took 5.2, 4.5 and 1.3 s in 1.4.0's round, without its write.
 
-The single builds in the tables above agree for float files: knn-builder's uploads take 25 to 47% less than in 1.4.0's round. Its byte and binary uploads did not change: each is within 0.08 s.
+1.5.0's round of single builds, in `single-1.5.0/` of the records, agreed for float files: knn-builder's uploads took 25 to 47% less than in 1.4.0's round. Its byte and binary uploads did not change: each was within 0.08 s.
 
-- **Why:** an upload now hardly waits for its parts to go out. What is left is the writer's own time and about 0.3 s at the end, for the last parts and the completion. The writer writes float files at 870 to 1,120 MiB/s, and byte and binary files at 490 to 580 MiB/s. With the 0.3 s counted, float files of 1.8 GB or more now go up at 850 to 1,000 MiB/s, and byte and binary files at 360 to 430 MiB/s. Under 1.4.0 those float files went up at 510 to 540 MiB/s and sift-128's at 470 MiB/s, held there by the transfer; byte and binary files were slower than that already.
-- **Memory:** on this host an upload now holds up to 288 MiB of parts, where it held 80 MiB. The jobs' host peaks rose by 0.12 to 0.13 GB in the comparison above, and by up to 0.05 GB on float inputs between the two rounds of single builds.
+- **Why:** in that round an upload hardly waited for its parts to go out. What was left was the writer's own time and about 0.3 s at the end, for the last parts and the completion. The writer wrote float files at 870 to 1,120 MiB/s, and byte and binary files at 490 to 580 MiB/s. With the 0.3 s counted, float files of 1.8 GB or more went up at 850 to 1,000 MiB/s, and byte and binary files at 360 to 430 MiB/s. Under 1.4.0 those float files went up at 510 to 540 MiB/s and sift-128's at 470 MiB/s, held there by the transfer; byte and binary files were slower than that already.
+- **Memory:** on this host an upload now holds up to 288 MiB of parts, where it held 80 MiB. The jobs' host peaks rose by 0.12 to 0.13 GB in the comparison above, and by up to 0.05 GB on float inputs between 1.4.0's and 1.5.0's rounds of single builds.
 
 **The writer.** In 1.5.0 the writer sets an upload's pace, and it is slowest on byte and binary files. Since 1.5.1 it encodes the file's arrays a block at a time, where it took them an element at a time. The files are the same. This is the writer alone on the laptop, under WSL2, with no upload: an index of 1M vectors of 768 dimensions and a graph of degree 64, written into parts of 16 MiB that are then dropped. Each time is the best of five:
 
@@ -438,12 +439,11 @@ With the bytes dropped and not copied into parts, the byte file takes 0.08 s whe
 | gist-960 as float, 4.12 GB | 3.84 | 3.39 |
 | sift-128 as float, 0.79 GB | 1.16 | 0.99 |
 
-- **Byte and binary:** 27 to 49% shorter. cohere-768's byte file goes up at 846 MiB/s, where it went up at 435 MiB/s. The upstream service's uploads of these three files took 1.91, 0.82 and 0.86 s in the tables above, without its write, so all three now go up sooner on knn-builder.
+- **Byte and binary:** 27 to 49% shorter. cohere-768's byte file goes up at 846 MiB/s, where it went up at 435 MiB/s.
 - **Float:** 12 to 15% shorter. gist-960's file goes up at 1,160 MiB/s, where it went up at 1,020 MiB/s. 1.5.1's writer waits 1.2 s in all for the upload to take its parts, where 1.5.0's waited under 0.01 s, so the transfer probably sets the pace again; that was not measured further.
 - **The end:** each upload still spends 0.30 to 0.36 s after the writer's last byte, as with 1.5.0. That is 44 to 46% of the byte and binary uploads of 0.41 GB or less.
 - **Builds and memory:** builds within 0.7 s of 1.5.0's, and host peaks within 0.07 GB.
-
-Apart from the two writer tables, every figure of this section is of 1.5.0 or 1.4.0.
+- **The release:** 1.5.1's single builds in the tables above agree. Their uploads of these five files are within 0.05 s of this table's, except gist-960's: 3.51 s against 3.39 s.
 
 The load tables of this section are 1.4.0's.
 
@@ -582,7 +582,7 @@ The T4 host's two speeds do not show under load here. knn-builder's L2 builds of
 - **Float:** within 2%. Here the transfer sets the pace, at about 760 MiB/s for gist-960. 1.5.1's writer waits 3.4 s in all for the upload to take its parts, where 1.5.0's waited 1.9 s, and the upload takes the same time. On the T4 host, whose float uploads are faster, 1.5.1 shortens them by 12 to 15%.
 - **The end:** each byte and binary upload now spends 0.42 to 0.43 s after the writer's last byte, where it spent 0.30 to 0.31 s, probably because more parts are still in flight when the writer is done; the cause was not measured. That is more than half of the two smaller files' uploads (0.77 and 0.81 s).
 
-**Records.** The T4 host's are in `fixtures/ea7db9f/bench-cloud/` and the A10G host's in `fixtures/ea7db9f/bench-cloud-g5/`. In each, `single/` and `load/` hold each service's `run.json` (with `recall.json` for the single builds); each host's `single/` is 1.5.0's round and its `single-1.4.0/` the first. `upload-signing/` holds the two runs of the host's signing table, the T4 host's `upload-parts/` the four runs of its parts table, each host's `writer/` the four runs of its writer table, and `environment.json` describes the host and the versions. `tools/README.md` gives the commands under "On real S3". `report.py` prints the tables from `single/` and from `load/`. The T4 host's tables leave out the burst's two columns, and the A10G host's the sustained jobs' two.
+**Records.** The T4 host's are in `fixtures/ea7db9f/bench-cloud/` and the A10G host's in `fixtures/ea7db9f/bench-cloud-g5/`. In each, `single/` and `load/` hold each service's `run.json` (with `recall.json` for the single builds); the T4 host's `single/` is 1.5.1's round, with `single-1.5.0/` and `single-1.4.0/` the two before it, and the A10G host's `single/` is 1.5.0's round, with `single-1.4.0/` the first. `upload-signing/` holds the two runs of the host's signing table, the T4 host's `upload-parts/` the four runs of its parts table, each host's `writer/` the four runs of its writer table, and `environment.json` describes the host and the versions. `tools/README.md` gives the commands under "On real S3". `report.py` prints the tables from `single/` and from `load/`. The T4 host's tables leave out the burst's two columns, and the A10G host's the sustained jobs' two.
 
 ## License
 

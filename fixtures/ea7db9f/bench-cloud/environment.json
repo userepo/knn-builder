@@ -66,6 +66,19 @@
   },
   "single": {
    "knn-builder": {
+    "image": "userepo/knn-builder:1.5.1",
+    "image_id": "sha256:79be7a85f4856dd7cd53d4615246480b9bc5b8905ddfb50c3122b998514c3c77",
+    "commit": "08f4941"
+   },
+   "upstream": {
+    "image": "opensearchstaging/remote-vector-index-builder@sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "image_id": "sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
+    "commit": "ea7db9f"
+   },
+   "note": "single/ ran on another instance of the same type, AMI and zone, on 2026-11-30: knn-builder's builds, then the upstream service's. single-1.4.0/, load/ and upload-signing/ are the first instance's, with the images above. knn-builder's run.json in single/ names the image by its local tag, knn-builder:dev"
+  },
+  "single-1.5.0": {
+   "knn-builder": {
     "image": "userepo/knn-builder:1.5.0",
     "image_id": "sha256:063e5eaf783fb95947cf4712f00d05a5dadb3de1fed2db331576a3c8a6d064fe",
     "commit": "0d0eb8a"
@@ -75,7 +88,7 @@
     "image_id": "sha256:e8fecaefc43cfaf4d04f35072f10baedf0ece3a539efac5340e5ab0c095da8bc",
     "commit": "ea7db9f"
    },
-   "note": "single/ ran on a third instance of the same type, AMI and zone, on 2026-11-28: knn-builder's builds, then the upstream service's. single-1.4.0/, load/ and upload-signing/ are the first instance's, with the images above. knn-builder's run.json in single/ names the image by its local tag, knn-builder:dev"
+   "note": "single-1.5.0/ ran on a third instance of the same type, AMI and zone, on 2026-11-28: knn-builder's builds, then the upstream service's. knn-builder's run.json in single-1.5.0/ names the image by its local tag, knn-builder:dev"
   }
  },
  "s3": "a bucket in us-east-2, through the instance's role; no LocalStack",
@@ -174,11 +187,11 @@
    "started": "2026-11-28T19:22:25.478122+00:00",
    "ended": "2026-11-28T19:35:27.428586+00:00"
   },
-  "single/knn-builder": {
+  "single-1.5.0/knn-builder": {
    "started": "2026-11-28T22:14:58.144196+00:00",
    "ended": "2026-11-28T23:58:08.542212+00:00"
   },
-  "single/upstream": {
+  "single-1.5.0/upstream": {
    "started": "2026-11-28T23:58:27.128219+00:00",
    "ended": "2026-11-29T01:51:52.559894+00:00"
   },
@@ -197,6 +210,14 @@
   "writer/after-2": {
    "started": "2026-11-29T23:48:43.660943+00:00",
    "ended": "2026-11-30T00:07:01.193350+00:00"
+  },
+  "single/knn-builder": {
+   "started": "2026-11-30T19:09:23.178177+00:00",
+   "ended": "2026-11-30T20:54:20.228552+00:00"
+  },
+  "single/upstream": {
+   "started": "2026-11-30T20:54:20.812636+00:00",
+   "ended": "2026-11-30T22:48:31.543429+00:00"
   }
  },
  "recall": {
