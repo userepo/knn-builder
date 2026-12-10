@@ -19,6 +19,7 @@
 #include <cuvs/version_config.h>
 #include <raft/core/host_mdspan.hpp>
 #include <raft/core/resource/cuda_stream.hpp>
+#include <raft/core/resource/custom_resource.hpp>
 #include <raft/core/resource/device_memory_resource.hpp>
 #include <raft/core/resources.hpp>
 #include <raft/util/cudart_utils.hpp>
@@ -27,11 +28,11 @@
 #include <cuda_fp16.h>
 #include <cuda_runtime_api.h>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <exception>
+#include <limits>
 #include <memory>
 #include <optional>
 
@@ -52,23 +53,18 @@ static_assert(offsetof(knn_cagra_params, kmeans_trainset_fraction) == 32);
 static_assert(offsetof(knn_cagra_params, refinement_rate) == 40);
 static_assert(offsetof(knn_cagra_params, force_random_rotation) == 44);
 static_assert(offsetof(knn_cagra_params, conservative_memory_allocation) == 45);
-static_assert(sizeof(knn_cagra_params) == 48);
+static_assert(offsetof(knn_cagra_params, added_workspace) == 48);
+static_assert(sizeof(knn_cagra_params) == 56);
 static_assert(offsetof(knn_cagra_binary_params, graph_degree) == 0);
 static_assert(offsetof(knn_cagra_binary_params, intermediate_graph_degree) == 4);
 static_assert(offsetof(knn_cagra_binary_params, nn_descent_niter) == 8);
-static_assert(sizeof(knn_cagra_binary_params) == 12);
+static_assert(offsetof(knn_cagra_binary_params, added_workspace) == 16);
+static_assert(sizeof(knn_cagra_binary_params) == 24);
 
 // As cuVS's C API creates its resources handle (c/src/core/c_api.cpp).
 struct knn_cagra_gpu {
   raft::resources res;
 };
-
-// The most workspace a build plans its batches by. RAFT's default is a
-// quarter of the device's memory, and cuVS sizes batches from it (the IVF-PQ
-// search's among them), so a larger GPU would batch, and take device memory,
-// otherwise than the 8 GB GPU the service's memory model was measured on,
-// whose quarter is about this.
-constexpr std::size_t kWorkspaceLimit = std::size_t{2} << 30;
 
 namespace {
 
@@ -151,6 +147,9 @@ cuvs::neighbors::cagra::index_params faiss_binary_index_params(const knn_cagra_b
   params.intermediate_graph_degree = p.intermediate_graph_degree;
   params.graph_degree              = p.graph_degree;
   params.metric                    = cuvs::distance::DistanceType::BitwiseHamming;
+  // cuVS's default, which Faiss keeps; the workspace's room for the
+  // pruning counts on it, as for an IVF-PQ build.
+  params.guarantee_connectivity = false;
   cagra::graph_build_params::nn_descent_params graph_build(params.intermediate_graph_degree);
   graph_build.max_iterations = p.nn_descent_niter;
   graph_build.metric         = cuvs::distance::DistanceType::BitwiseHamming;
@@ -197,6 +196,38 @@ int copy_graph(raft::resources& res,
   });
 }
 
+// `kept` for one build: a copy that shares its stream, library handles and
+// workspace, unless `added_workspace` is more than 0: it then has a
+// workspace of its own, larger by that many bytes, where the build's search
+// or the pruning of its graph needs the room.
+raft::resources with_room(const raft::resources& kept, std::uint64_t added_workspace)
+{
+  raft::resources res{kept};
+  if (added_workspace > 0) {
+    std::size_t const total = raft::resource::get_workspace_total_bytes(kept);
+    std::size_t const most  = std::numeric_limits<std::size_t>::max();
+    raft::resource::set_workspace_resource(
+      res,
+      raft::mr::device_resource{rmm::mr::get_current_device_resource_ref()},
+      added_workspace > most - total ? most : total + added_workspace);
+  }
+  return res;
+}
+
+// `kept` for one IVF-PQ build: a copy that shares its stream and library
+// handles but starts with no custom resources, where the IVF-PQ search
+// caches its launch settings. Choosing them also sets how much shared memory
+// the kernel may take, on a kernel every dimension shares: a build of a
+// smaller dimension lowers it, and a later build that found its own settings
+// cached would launch with more and fail (cudaErrorInvalidValue). It shares
+// the workspace too, unless `added_workspace` is more than 0 (with_room).
+raft::resources for_one_build(const raft::resources& kept, std::uint64_t added_workspace)
+{
+  raft::resources res = with_room(kept, added_workspace);
+  res.add_resource_factory(std::make_shared<raft::resource::custom_resource_factory>());
+  return res;
+}
+
 // Builds the graph from the host vectors themselves, through a host dataset
 // view, and copies it back, as the service's Faiss builds float, fp16 and
 // byte vectors: rvib's patch 0003 has CuvsCagra::train do so when it is told
@@ -206,7 +237,8 @@ int copy_graph(raft::resources& res,
 // `attach_dataset_on_build` false, as Faiss sets it, the index holds only
 // its graph and not that view.
 template <typename T>
-int build_graph_from_host(raft::resources& res,
+int build_graph_from_host(const raft::resources& kept,
+                          std::uint64_t added_workspace,
                           const T* vectors,
                           std::int64_t rows,
                           std::int64_t dimension,
@@ -219,15 +251,20 @@ int build_graph_from_host(raft::resources& res,
                           std::size_t len)
 {
   params.attach_dataset_on_build = false;
+  // Declared before the index, so it outlives it.
+  std::optional<raft::resources> res;
   std::optional<cuvs::neighbors::cagra::host_standard_index<T, std::uint32_t>> index;
-  int const status = run(KNN_CAGRA_BUILD, message, len, [&] {
+  int status = run(
+    KNN_CAGRA_RESOURCES, message, len, [&] { res.emplace(for_one_build(kept, added_workspace)); });
+  if (status != KNN_CAGRA_OK) { return status; }
+  status = run(KNN_CAGRA_BUILD, message, len, [&] {
     auto host = raft::make_host_matrix_view<const T, std::int64_t>(vectors, rows, dimension);
     index.emplace(cuvs::neighbors::cagra::build(
-      res, params, cuvs::neighbors::make_host_standard_dataset_view(host)));
+      *res, params, cuvs::neighbors::make_host_standard_dataset_view(host)));
   });
   if (status != KNN_CAGRA_OK) { return status; }
   return copy_graph(
-    res, index->graph(), rows, max_degree, graph, graph_len, degree, message, len);
+    *res, index->graph(), rows, max_degree, graph, graph_len, degree, message, len);
 }
 
 // Copies the host vectors to a padded device dataset, builds on it, and
@@ -265,9 +302,10 @@ int build_graph_on_device(raft::resources& res,
 }
 
 // An IVF-PQ build, whose degree the service's effective m keeps within
-// what cuVS builds: a graph of any other degree is refused.
+// what cuVS builds for 5 vectors or more: a graph of any other degree, as
+// cuVS builds for fewer, is refused.
 template <typename T>
-int build_ivf_pq_graph(raft::resources& res,
+int build_ivf_pq_graph(const raft::resources& kept,
                        const T* vectors,
                        std::int64_t rows,
                        std::int64_t dimension,
@@ -278,7 +316,8 @@ int build_ivf_pq_graph(raft::resources& res,
                        std::size_t len)
 {
   std::uint32_t degree = 0;
-  int const status     = build_graph_from_host(res,
+  int const status     = build_graph_from_host(kept,
+                                               p.added_workspace,
                                                vectors,
                                                rows,
                                                dimension,
@@ -300,23 +339,27 @@ int build_ivf_pq_graph(raft::resources& res,
 
 }  // namespace
 
-extern "C" int knn_cagra_gpu_create(knn_cagra_gpu** gpu, char* message, std::size_t message_len)
+extern "C" int knn_cagra_gpu_create(knn_cagra_gpu** gpu,
+                                    std::uint64_t workspace,
+                                    char* message,
+                                    std::size_t message_len)
 {
   if (gpu == nullptr) {
     set_message(message, message_len, "null output pointer");
     return KNN_CAGRA_ARGUMENTS;
   }
   *gpu = nullptr;
+  if (workspace == 0) {
+    set_message(message, message_len, "no workspace");
+    return KNN_CAGRA_ARGUMENTS;
+  }
   return run(KNN_CAGRA_RESOURCES, message, message_len, [&] {
     auto created = std::make_unique<knn_cagra_gpu>();
-    std::size_t free  = 0;
-    std::size_t total = 0;
-    RAFT_CUDA_TRY(cudaMemGetInfo(&free, &total));
-    // RAFT's default resource, as its own factory takes it, with a limit.
+    // RAFT's default resource, as its own factory takes it, with the limit.
     raft::resource::set_workspace_resource(
       created->res,
       raft::mr::device_resource{rmm::mr::get_current_device_resource_ref()},
-      std::min(total / 4, kWorkspaceLimit));
+      workspace);
     *gpu = created.release();
   });
 }
@@ -393,7 +436,13 @@ extern "C" int knn_cagra_build_binary(knn_cagra_gpu* gpu,
       message, message_len, "null pointer, empty shape, bits not whole bytes or graph degree 0");
     return KNN_CAGRA_ARGUMENTS;
   }
-  return build_graph_on_device(gpu->res,
+  // Declared before the build, so it outlives the dataset and index.
+  std::optional<raft::resources> res;
+  int const status = run(KNN_CAGRA_RESOURCES, message, message_len, [&] {
+    res.emplace(with_room(gpu->res, params->added_workspace));
+  });
+  if (status != KNN_CAGRA_OK) { return status; }
+  return build_graph_on_device(*res,
                                bits,
                                rows,
                                dimension / 8,

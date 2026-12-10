@@ -680,8 +680,7 @@ fn builds<B: Builder>(
     to_upload: &mpsc::Sender<Graphed>,
     runtime: &Handle,
 ) {
-    // Until a build ends well, the next may be the process's first.
-    let mut first_build = true;
+    let mut process = Process::Cold;
     loop {
         // The upload slot, taken before the next job leaves the build
         // slot: until its graph has somewhere to go, that job waits there,
@@ -707,12 +706,11 @@ fn builds<B: Builder>(
         let start = Instant::now();
         // Defense in depth at the job boundary: a panicking build fails
         // its job, not the stage.
-        let built =
-            panic::catch_unwind(AssertUnwindSafe(|| build(&mut builder, &job, first_build)))
-                .unwrap_or(Err(JobError::Panicked { stage: "build" }));
+        let built = panic::catch_unwind(AssertUnwindSafe(|| build(&mut builder, &job, process)))
+            .unwrap_or(Err(JobError::Panicked { stage: "build" }));
         match built {
             Ok((graph, degree)) => {
-                first_build = false;
+                process = Process::Warm;
                 // Not in the file, so not needed past the build, nor past
                 // the projection or the recall check when the job has them.
                 let request = &job.queued.job;
@@ -736,35 +734,59 @@ fn builds<B: Builder>(
     }
 }
 
-/// A job's graph and its degree. `first_build` says no build of the
-/// process has ended well yet.
+/// Whether a build of the process has ended well.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Process {
+    /// None yet: the next build may be the process's first, which loads
+    /// what the process then keeps.
+    Cold,
+    /// One has, and the process keeps what it loaded.
+    Warm,
+}
+
+/// A job's graph and its degree.
 fn build<B: Builder>(
     builder: &mut B,
     job: &Loaded,
-    first_build: bool,
+    process: Process,
 ) -> Result<(Vec<u32>, usize), JobError> {
     let request = &job.queued.job;
-    // Another process may have taken device memory since the job was
-    // admitted: fail it now rather than out of memory partway. The free
-    // memory is read now, so after a build it is already less by what the
-    // first one loaded and the process keeps.
-    if let Some(free) = builder.free_device_memory() {
-        let needed = if first_build {
-            Fitted::device_bytes_needed(request)
-        } else {
-            Fitted::device_bytes_needed_once_built(request)
-        };
-        if needed > free {
-            return Err(JobError::DeviceMemory {
-                needed_mib: needed.div_ceil(1 << 20),
-                free_mib: free >> 20,
-            });
-        }
-    }
+    check_device_memory(builder, request, process)?;
     let params = request.graph_params().map_err(JobError::Params)?;
     builder
         .build(&job.dataset.vectors, request.dimension as usize, &params)
         .map_err(|e| JobError::Build(e.to_string()))
+}
+
+/// Fails `request` if the device memory free now would not hold its build
+/// on `builder`'s GPU. Another process may have taken some since the job
+/// was admitted: better failed now than out of memory partway. The free
+/// memory is read now, so after a build it is already less by what the
+/// first one loaded and the process keeps.
+fn check_device_memory<B: Builder>(
+    builder: &B,
+    request: &Job,
+    process: Process,
+) -> Result<(), JobError> {
+    let Some(free) = builder.free_device_memory() else {
+        return Ok(());
+    };
+    let model = Fitted {
+        cores: builder.cores(),
+        workspace: builder.workspace(),
+        ..Fitted::default()
+    };
+    let needed = match process {
+        Process::Cold => model.device_bytes_needed(request),
+        Process::Warm => model.device_bytes_needed_once_built(request),
+    };
+    if needed > free {
+        return Err(JobError::DeviceMemory {
+            needed_mib: needed.div_ceil(1 << 20),
+            free_mib: free >> 20,
+        });
+    }
+    Ok(())
 }
 
 /// The upload stage.
@@ -890,12 +912,60 @@ fn run_check(
 
 #[cfg(test)]
 mod tests {
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
+    use knn_gpu::{Cores, SearchPlan};
     use knn_store::Cancel;
 
-    use super::{Board, Budget, Stage};
+    use super::{Board, Budget, Process, Stage, check_device_memory};
+    use crate::cost::Fitted;
+    use crate::cost::tests::{H100, LAPTOP_WORKSPACE};
     use crate::job::tests::job;
+    use crate::{FakeBuilder, Job, JobError};
+
+    #[test]
+    fn checks_the_device_memory_on_the_builder_s_gpu() {
+        let laptop = Cores::RTX_4070_LAPTOP;
+        let most = SearchPlan::MOST_WORKSPACE;
+        let needed = |cores, workspace, job: &Job| {
+            Fitted {
+                cores,
+                workspace,
+                ..Fitted::default()
+            }
+            .device_bytes_needed(job)
+        };
+        let fits = |builder: &FakeBuilder, job| check_device_memory(builder, job, Process::Cold);
+        // In the 4070's own workspace cuVS halves the search's batches of
+        // 50,000 vectors of 700 at m 32, which it does not in 2 GiB: memory
+        // for the halved batches only.
+        let halved = Job {
+            m: 32,
+            ..job("bucket", 50_000, 700)
+        };
+        let free = needed(laptop, LAPTOP_WORKSPACE, &halved);
+        assert!(free < needed(laptop, most, &halved));
+        let fake = FakeBuilder::new(Duration::ZERO).with_free_device_memory(free);
+        assert!(fits(&fake.clone().on_device(laptop, LAPTOP_WORKSPACE), &halved).is_ok());
+        assert!(matches!(
+            fits(&fake, &halved),
+            Err(JobError::DeviceMemory { .. })
+        ));
+        // At d 3,000 the H100's 132 cores keep more lookup tables than the
+        // 4070's 36: memory for the 4070's only.
+        let tables = Job {
+            m: 32,
+            ..job("bucket", 50_000, 3_000)
+        };
+        let free = needed(laptop, most, &tables);
+        assert!(free < needed(H100, most, &tables));
+        let fake = FakeBuilder::new(Duration::ZERO).with_free_device_memory(free);
+        assert!(fits(&fake, &tables).is_ok());
+        assert!(matches!(
+            fits(&fake.on_device(H100, most), &tables),
+            Err(JobError::DeviceMemory { .. })
+        ));
+    }
 
     #[test]
     fn tells_a_recall_check_while_it_runs() {

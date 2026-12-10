@@ -9,6 +9,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use knn_gpu::Cores;
+
 use crate::metrics::GpuMemory;
 use crate::{BuildError, Builder, GraphParams, Vectors};
 
@@ -303,6 +305,14 @@ impl<B: Builder> Builder for Metered<B> {
     fn free_device_memory(&self) -> Option<u64> {
         self.builder.free_device_memory()
     }
+
+    fn cores(&self) -> Cores {
+        self.builder.cores()
+    }
+
+    fn workspace(&self) -> u64 {
+        self.builder.workspace()
+    }
 }
 
 #[cfg(test)]
@@ -312,7 +322,10 @@ mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
+    use knn_gpu::Cores;
+
     use super::{GpuMeter, Metered, Pace, Reading, Readings, kept_for, resident, vm_rss};
+    use crate::cost::tests::{H100, LAPTOP_WORKSPACE};
     use crate::job::tests::job;
     use crate::metrics::GpuMemory;
     use crate::{BuildError, Builder, FakeBuilder, GraphParams, Vectors};
@@ -512,8 +525,13 @@ mod tests {
         // build starts, so that is the least the build shows.
         let free = Arc::new(AtomicU64::new(6 * GIB));
         let meter = meter(&free, FAST);
-        let fake = FakeBuilder::new(Duration::ZERO).with_free_device_memory(5 * GIB);
+        let fake = FakeBuilder::new(Duration::ZERO)
+            .with_free_device_memory(5 * GIB)
+            .on_device(H100, LAPTOP_WORKSPACE);
         let mut metered = Metered::new(fake.clone(), meter.clone());
+        // The model of its builds counts them on the builder's GPU.
+        assert_eq!(metered.cores(), H100);
+        assert_eq!(metered.workspace(), LAPTOP_WORKSPACE);
         let job = job("bucket", 10, 8);
         let params = job.graph_params().unwrap();
         let vectors = Vectors::F32(vec![0.0; 80]);
@@ -540,6 +558,14 @@ mod tests {
 
         fn free_device_memory(&self) -> Option<u64> {
             Some(5 * GIB)
+        }
+
+        fn cores(&self) -> Cores {
+            H100
+        }
+
+        fn workspace(&self) -> u64 {
+            LAPTOP_WORKSPACE
         }
     }
 

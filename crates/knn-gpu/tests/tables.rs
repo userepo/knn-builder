@@ -24,15 +24,16 @@ fn rows(data: &'static str, kind: &'static str) -> impl Iterator<Item = Vec<u32>
 }
 
 #[test]
-fn lists_and_lowered_m_match_the_service() {
+fn lists_probes_and_lowered_m_match_the_service() {
     let m_values = rows(PARAMS, "m").next().unwrap();
     let mut checked = 0;
     for row in rows(PARAMS, "n") {
-        let (doc_count, n_lists, effective) = (row[0], row[1], &row[2..]);
+        let (doc_count, n_lists, n_probes, effective) = (row[0], row[1], row[2], &row[3..]);
         assert_eq!(effective.len(), m_values.len());
         for (&m, &expected) in m_values.iter().zip(effective) {
             let params = BuildParams::new(doc_count, 128, m, Metric::L2).unwrap();
             assert_eq!(params.n_lists, n_lists, "doc_count {doc_count}: n_lists");
+            assert_eq!(params.n_probes, n_probes, "doc_count {doc_count}: n_probes");
             assert_eq!(
                 params.effective_m, expected,
                 "doc_count {doc_count}, m {m}: effective m"

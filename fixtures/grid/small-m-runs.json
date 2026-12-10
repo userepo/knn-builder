@@ -1,0 +1,2858 @@
+[
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 600969,
+    "wall_seconds": 0.342,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.325,
+      "upload": 0.005
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.004
+    },
+    "peak_rss_bytes": 636366848,
+    "peak_rss_after_gpu_init_bytes": 364924928,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7340032000,
+      "peak_bytes": 12582912,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 664145,
+    "wall_seconds": 0.275,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.257,
+      "upload": 0.008
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.007
+    },
+    "peak_rss_bytes": 638300160,
+    "peak_rss_after_gpu_init_bytes": 364716032,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7337934848,
+      "peak_bytes": 14680064,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 791737,
+    "wall_seconds": 0.285,
+    "seconds": {
+      "download": 0.005,
+      "build": 0.268,
+      "upload": 0.006
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.006
+    },
+    "peak_rss_bytes": 643567616,
+    "peak_rss_after_gpu_init_bytes": 364777472,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7323254784,
+      "peak_bytes": 29360128,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 919353,
+    "wall_seconds": 0.305,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.286,
+      "upload": 0.006
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.006
+    },
+    "peak_rss_bytes": 646512640,
+    "peak_rss_after_gpu_init_bytes": 364789760,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7312769024,
+      "peak_bytes": 39845888,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 1048109,
+    "wall_seconds": 0.355,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.338,
+      "upload": 0.006
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.006
+    },
+    "peak_rss_bytes": 651546624,
+    "peak_rss_after_gpu_init_bytes": 364703744,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7323254784,
+      "peak_bytes": 29360128,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 1303725,
+    "wall_seconds": 0.335,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.322,
+      "upload": 0.006
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.006
+    },
+    "peak_rss_bytes": 637075456,
+    "peak_rss_after_gpu_init_bytes": 364597248,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7316963328,
+      "peak_bytes": 35651584,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 1559341,
+    "wall_seconds": 0.311,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.293,
+      "upload": 0.006
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.006
+    },
+    "peak_rss_bytes": 636682240,
+    "peak_rss_after_gpu_init_bytes": 364888064,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7312769024,
+      "peak_bytes": 39845888,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 1816109,
+    "wall_seconds": 0.352,
+    "seconds": {
+      "download": 0.005,
+      "build": 0.336,
+      "upload": 0.009
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.008
+    },
+    "peak_rss_bytes": 640851968,
+    "peak_rss_after_gpu_init_bytes": 364818432,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7312769024,
+      "peak_bytes": 39845888,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 2071329,
+    "wall_seconds": 0.472,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.456,
+      "upload": 0.01
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.009
+    },
+    "peak_rss_bytes": 644730880,
+    "peak_rss_after_gpu_init_bytes": 365084672,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7300186112,
+      "peak_bytes": 52428800,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 2535257,
+    "wall_seconds": 0.559,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.544,
+      "upload": 0.008
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.008
+    },
+    "peak_rss_bytes": 668434432,
+    "peak_rss_after_gpu_init_bytes": 364773376,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7291797504,
+      "peak_bytes": 60817408,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 2535257,
+    "wall_seconds": 0.621,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.606,
+      "upload": 0.009
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.008
+    },
+    "peak_rss_bytes": 679251968,
+    "peak_rss_after_gpu_init_bytes": 364810240,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7300186112,
+      "peak_bytes": 52428800,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-1000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 2535257,
+    "wall_seconds": 0.613,
+    "seconds": {
+      "download": 0.006,
+      "build": 0.599,
+      "upload": 0.008
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.007
+    },
+    "peak_rss_bytes": 642662400,
+    "peak_rss_after_gpu_init_bytes": 364896256,
+    "shape": {
+      "doc_count": 1000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7293894656,
+      "peak_bytes": 58720256,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 3002889,
+    "wall_seconds": 0.232,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.206,
+      "upload": 0.012
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.01
+    },
+    "peak_rss_bytes": 640430080,
+    "peak_rss_after_gpu_init_bytes": 364802048,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7295991808,
+      "peak_bytes": 56623104,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 3319633,
+    "wall_seconds": 0.241,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.218,
+      "upload": 0.014
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.012
+    },
+    "peak_rss_bytes": 641646592,
+    "peak_rss_after_gpu_init_bytes": 364728320,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7254048768,
+      "peak_bytes": 98566144,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 3957305,
+    "wall_seconds": 0.305,
+    "seconds": {
+      "download": 0.01,
+      "build": 0.282,
+      "upload": 0.013
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.01
+    },
+    "peak_rss_bytes": 646770688,
+    "peak_rss_after_gpu_init_bytes": 364908544,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7163871232,
+      "peak_bytes": 188743680,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 4596985,
+    "wall_seconds": 0.383,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.355,
+      "upload": 0.016
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.012
+    },
+    "peak_rss_bytes": 651333632,
+    "peak_rss_after_gpu_init_bytes": 364826624,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7090470912,
+      "peak_bytes": 262144000,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 5238189,
+    "wall_seconds": 0.401,
+    "seconds": {
+      "download": 0.01,
+      "build": 0.371,
+      "upload": 0.019
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.015
+    },
+    "peak_rss_bytes": 655167488,
+    "peak_rss_after_gpu_init_bytes": 364871680,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7216300032,
+      "peak_bytes": 136314880,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 6516781,
+    "wall_seconds": 0.358,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.328,
+      "upload": 0.02
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.016
+    },
+    "peak_rss_bytes": 653078528,
+    "peak_rss_after_gpu_init_bytes": 364961792,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7212105728,
+      "peak_bytes": 140509184,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 7795629,
+    "wall_seconds": 0.366,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.334,
+      "upload": 0.022
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.018
+    },
+    "peak_rss_bytes": 659189760,
+    "peak_rss_after_gpu_init_bytes": 364605440,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7203717120,
+      "peak_bytes": 148897792,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 9074349,
+    "wall_seconds": 0.68,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.647,
+      "upload": 0.024
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.02
+    },
+    "peak_rss_bytes": 667537408,
+    "peak_rss_after_gpu_init_bytes": 364306432,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7199522816,
+      "peak_bytes": 153092096,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 10353313,
+    "wall_seconds": 0.538,
+    "seconds": {
+      "download": 0.009,
+      "build": 0.503,
+      "upload": 0.026
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.023
+    },
+    "peak_rss_bytes": 672714752,
+    "peak_rss_after_gpu_init_bytes": 364756992,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7186939904,
+      "peak_bytes": 165675008,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 12912545,
+    "wall_seconds": 1.544,
+    "seconds": {
+      "download": 0.009,
+      "build": 1.502,
+      "upload": 0.033
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.03
+    },
+    "peak_rss_bytes": 697307136,
+    "peak_rss_after_gpu_init_bytes": 364822528,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7170162688,
+      "peak_bytes": 182452224,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 18032545,
+    "wall_seconds": 2.806,
+    "seconds": {
+      "download": 0.009,
+      "build": 2.748,
+      "upload": 0.049
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.046
+    },
+    "peak_rss_bytes": 727351296,
+    "peak_rss_after_gpu_init_bytes": 364949504,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7136608256,
+      "peak_bytes": 216006656,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-5000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 23156641,
+    "wall_seconds": 6.705,
+    "seconds": {
+      "download": 0.01,
+      "build": 6.637,
+      "upload": 0.058
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.049
+    },
+    "peak_rss_bytes": 687640576,
+    "peak_rss_after_gpu_init_bytes": 364638208,
+    "shape": {
+      "doc_count": 5000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7103053824,
+      "peak_bytes": 249561088,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 12012617,
+    "wall_seconds": 0.655,
+    "seconds": {
+      "download": 0.023,
+      "build": 0.595,
+      "upload": 0.037
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.027
+    },
+    "peak_rss_bytes": 661016576,
+    "peak_rss_after_gpu_init_bytes": 364859392,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7235174400,
+      "peak_bytes": 117440512,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 13283889,
+    "wall_seconds": 0.737,
+    "seconds": {
+      "download": 0.024,
+      "build": 0.67,
+      "upload": 0.042
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.033
+    },
+    "peak_rss_bytes": 668483584,
+    "peak_rss_after_gpu_init_bytes": 364875776,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7155482624,
+      "peak_bytes": 197132288,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 15842585,
+    "wall_seconds": 0.832,
+    "seconds": {
+      "download": 0.023,
+      "build": 0.769,
+      "upload": 0.04
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.034
+    },
+    "peak_rss_bytes": 682852352,
+    "peak_rss_after_gpu_init_bytes": 364724224,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7000293376,
+      "peak_bytes": 352321536,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 18401305,
+    "wall_seconds": 0.893,
+    "seconds": {
+      "download": 0.024,
+      "build": 0.814,
+      "upload": 0.055
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.047
+    },
+    "peak_rss_bytes": 694902784,
+    "peak_rss_after_gpu_init_bytes": 364728320,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6853492736,
+      "peak_bytes": 499122176,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 20963213,
+    "wall_seconds": 0.67,
+    "seconds": {
+      "download": 0.026,
+      "build": 0.59,
+      "upload": 0.053
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.047
+    },
+    "peak_rss_bytes": 706338816,
+    "peak_rss_after_gpu_init_bytes": 365203456,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6962544640,
+      "peak_bytes": 390070272,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 26080525,
+    "wall_seconds": 0.78,
+    "seconds": {
+      "download": 0.025,
+      "build": 0.688,
+      "upload": 0.066
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.055
+    },
+    "peak_rss_bytes": 701026304,
+    "peak_rss_after_gpu_init_bytes": 364838912,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6958350336,
+      "peak_bytes": 394264576,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 31201165,
+    "wall_seconds": 0.884,
+    "seconds": {
+      "download": 0.027,
+      "build": 0.795,
+      "upload": 0.061
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.05
+    },
+    "peak_rss_bytes": 717455360,
+    "peak_rss_after_gpu_init_bytes": 364953600,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6945767424,
+      "peak_bytes": 406847488,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 36318349,
+    "wall_seconds": 1.248,
+    "seconds": {
+      "download": 0.025,
+      "build": 1.146,
+      "upload": 0.076
+    },
+    "upload_waits": {
+      "part": 0.002,
+      "check": 0.0,
+      "finish": 0.06
+    },
+    "peak_rss_bytes": 728956928,
+    "peak_rss_after_gpu_init_bytes": 364756992,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6941573120,
+      "peak_bytes": 411041792,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 41433985,
+    "wall_seconds": 1.462,
+    "seconds": {
+      "download": 0.025,
+      "build": 1.357,
+      "upload": 0.079
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.063
+    },
+    "peak_rss_bytes": 747982848,
+    "peak_rss_after_gpu_init_bytes": 364916736,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6928990208,
+      "peak_bytes": 423624704,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 51664769,
+    "wall_seconds": 2.914,
+    "seconds": {
+      "download": 0.025,
+      "build": 2.799,
+      "upload": 0.089
+    },
+    "upload_waits": {
+      "part": 0.005,
+      "check": 0.0,
+      "finish": 0.067
+    },
+    "peak_rss_bytes": 776310784,
+    "peak_rss_after_gpu_init_bytes": 364736512,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6912212992,
+      "peak_bytes": 440401920,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 72143233,
+    "wall_seconds": 8.907,
+    "seconds": {
+      "download": 0.024,
+      "build": 8.751,
+      "upload": 0.131
+    },
+    "upload_waits": {
+      "part": 0.009,
+      "check": 0.0,
+      "finish": 0.099
+    },
+    "peak_rss_bytes": 840011776,
+    "peak_rss_after_gpu_init_bytes": 364916736,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6878658560,
+      "peak_bytes": 473956352,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 92627841,
+    "wall_seconds": 25.847,
+    "seconds": {
+      "download": 0.026,
+      "build": 25.657,
+      "upload": 0.162
+    },
+    "upload_waits": {
+      "part": 0.008,
+      "check": 0.0,
+      "finish": 0.115
+    },
+    "peak_rss_bytes": 818814976,
+    "peak_rss_after_gpu_init_bytes": 364810240,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6845104128,
+      "peak_bytes": 507510784,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 30030025,
+    "wall_seconds": 1.875,
+    "seconds": {
+      "download": 0.062,
+      "build": 1.75,
+      "upload": 0.06
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.047
+    },
+    "peak_rss_bytes": 701194240,
+    "peak_rss_after_gpu_init_bytes": 365080576,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7184842752,
+      "peak_bytes": 167772160,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 33215345,
+    "wall_seconds": 2.107,
+    "seconds": {
+      "download": 0.062,
+      "build": 1.977,
+      "upload": 0.066
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.054
+    },
+    "peak_rss_bytes": 716021760,
+    "peak_rss_after_gpu_init_bytes": 364642304,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7065305088,
+      "peak_bytes": 287309824,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 39612633,
+    "wall_seconds": 2.603,
+    "seconds": {
+      "download": 0.062,
+      "build": 2.462,
+      "upload": 0.078
+    },
+    "upload_waits": {
+      "part": 0.001,
+      "check": 0.0,
+      "finish": 0.061
+    },
+    "peak_rss_bytes": 745820160,
+    "peak_rss_after_gpu_init_bytes": 364969984,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6819938304,
+      "peak_bytes": 532676608,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 46009945,
+    "wall_seconds": 2.823,
+    "seconds": {
+      "download": 0.061,
+      "build": 2.671,
+      "upload": 0.089
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.071
+    },
+    "peak_rss_bytes": 756404224,
+    "peak_rss_after_gpu_init_bytes": 364793856,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6956253184,
+      "peak_bytes": 396361728,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 52406093,
+    "wall_seconds": 2.045,
+    "seconds": {
+      "download": 0.062,
+      "build": 1.888,
+      "upload": 0.095
+    },
+    "upload_waits": {
+      "part": 0.005,
+      "check": 0.0,
+      "finish": 0.07
+    },
+    "peak_rss_bytes": 751038464,
+    "peak_rss_after_gpu_init_bytes": 364916736,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6467616768,
+      "peak_bytes": 884998144,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 65199181,
+    "wall_seconds": 2.423,
+    "seconds": {
+      "download": 0.063,
+      "build": 2.25,
+      "upload": 0.107
+    },
+    "upload_waits": {
+      "part": 0.001,
+      "check": 0.0,
+      "finish": 0.081
+    },
+    "peak_rss_bytes": 771166208,
+    "peak_rss_after_gpu_init_bytes": 364855296,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6463422464,
+      "peak_bytes": 889192448,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 78004045,
+    "wall_seconds": 2.529,
+    "seconds": {
+      "download": 0.065,
+      "build": 2.333,
+      "upload": 0.129
+    },
+    "upload_waits": {
+      "part": 0.005,
+      "check": 0.0,
+      "finish": 0.094
+    },
+    "peak_rss_bytes": 798711808,
+    "peak_rss_after_gpu_init_bytes": 364896256,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6853492736,
+      "peak_bytes": 499122176,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 90796749,
+    "wall_seconds": 2.977,
+    "seconds": {
+      "download": 0.062,
+      "build": 2.755,
+      "upload": 0.156
+    },
+    "upload_waits": {
+      "part": 0.01,
+      "check": 0.0,
+      "finish": 0.111
+    },
+    "peak_rss_bytes": 826155008,
+    "peak_rss_after_gpu_init_bytes": 365002752,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6849298432,
+      "peak_bytes": 503316480,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 103589185,
+    "wall_seconds": 3.977,
+    "seconds": {
+      "download": 0.064,
+      "build": 3.722,
+      "upload": 0.188
+    },
+    "upload_waits": {
+      "part": 0.015,
+      "check": 0.0,
+      "finish": 0.132
+    },
+    "peak_rss_bytes": 851058688,
+    "peak_rss_after_gpu_init_bytes": 364732416,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6840909824,
+      "peak_bytes": 511705088,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 129172289,
+    "wall_seconds": 7.269,
+    "seconds": {
+      "download": 0.063,
+      "build": 6.989,
+      "upload": 0.212
+    },
+    "upload_waits": {
+      "part": 0.012,
+      "check": 0.0,
+      "finish": 0.146
+    },
+    "peak_rss_bytes": 909950976,
+    "peak_rss_after_gpu_init_bytes": 364937216,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6824132608,
+      "peak_bytes": 528482304,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 180379969,
+    "wall_seconds": 22.303,
+    "seconds": {
+      "download": 0.061,
+      "build": 21.923,
+      "upload": 0.316
+    },
+    "upload_waits": {
+      "part": 0.024,
+      "check": 0.0,
+      "finish": 0.224
+    },
+    "peak_rss_bytes": 1007808512,
+    "peak_rss_after_gpu_init_bytes": 364810240,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6794772480,
+      "peak_bytes": 557842432,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 231584577,
+    "wall_seconds": 66.107,
+    "seconds": {
+      "download": 0.068,
+      "build": 65.593,
+      "upload": 0.44
+    },
+    "upload_waits": {
+      "part": 0.027,
+      "check": 0.0,
+      "finish": 0.317
+    },
+    "peak_rss_bytes": 1080954880,
+    "peak_rss_after_gpu_init_bytes": 364875776,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6765412352,
+      "peak_bytes": 587202560,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 63212617,
+    "wall_seconds": 3.653,
+    "seconds": {
+      "download": 0.144,
+      "build": 3.394,
+      "upload": 0.113
+    },
+    "upload_waits": {
+      "part": 0.003,
+      "check": 0.0,
+      "finish": 0.087
+    },
+    "peak_rss_bytes": 768450560,
+    "peak_rss_after_gpu_init_bytes": 364683264,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7153385472,
+      "peak_bytes": 199229440,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 64483889,
+    "wall_seconds": 3.608,
+    "seconds": {
+      "download": 0.146,
+      "build": 3.347,
+      "upload": 0.113
+    },
+    "upload_waits": {
+      "part": 0.001,
+      "check": 0.0,
+      "finish": 0.089
+    },
+    "peak_rss_bytes": 775847936,
+    "peak_rss_after_gpu_init_bytes": 364826624,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7113539584,
+      "peak_bytes": 239075328,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 67042585,
+    "wall_seconds": 3.589,
+    "seconds": {
+      "download": 0.143,
+      "build": 3.329,
+      "upload": 0.115
+    },
+    "upload_waits": {
+      "part": 0.001,
+      "check": 0.0,
+      "finish": 0.09
+    },
+    "peak_rss_bytes": 789581824,
+    "peak_rss_after_gpu_init_bytes": 364867584,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6958350336,
+      "peak_bytes": 394264576,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 69601305,
+    "wall_seconds": 3.738,
+    "seconds": {
+      "download": 0.137,
+      "build": 3.476,
+      "upload": 0.122
+    },
+    "upload_waits": {
+      "part": 0.009,
+      "check": 0.0,
+      "finish": 0.088
+    },
+    "peak_rss_bytes": 800321536,
+    "peak_rss_after_gpu_init_bytes": 364969984,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6811549696,
+      "peak_bytes": 541065216,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 72163213,
+    "wall_seconds": 8.388,
+    "seconds": {
+      "download": 0.138,
+      "build": 8.117,
+      "upload": 0.131
+    },
+    "upload_waits": {
+      "part": 0.007,
+      "check": 0.0,
+      "finish": 0.097
+    },
+    "peak_rss_bytes": 817016832,
+    "peak_rss_after_gpu_init_bytes": 364802048,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6752829440,
+      "peak_bytes": 599785472,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 77280525,
+    "wall_seconds": 8.244,
+    "seconds": {
+      "download": 0.14,
+      "build": 7.971,
+      "upload": 0.131
+    },
+    "upload_waits": {
+      "part": 0.005,
+      "check": 0.0,
+      "finish": 0.099
+    },
+    "peak_rss_bytes": 809553920,
+    "peak_rss_after_gpu_init_bytes": 364806144,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6748635136,
+      "peak_bytes": 603979776,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 82401165,
+    "wall_seconds": 8.2,
+    "seconds": {
+      "download": 0.141,
+      "build": 7.922,
+      "upload": 0.135
+    },
+    "upload_waits": {
+      "part": 0.003,
+      "check": 0.0,
+      "finish": 0.102
+    },
+    "peak_rss_bytes": 823459840,
+    "peak_rss_after_gpu_init_bytes": 364793856,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6733955072,
+      "peak_bytes": 618659840,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 87518349,
+    "wall_seconds": 8.551,
+    "seconds": {
+      "download": 0.138,
+      "build": 8.268,
+      "upload": 0.143
+    },
+    "upload_waits": {
+      "part": 0.011,
+      "check": 0.0,
+      "finish": 0.1
+    },
+    "peak_rss_bytes": 835182592,
+    "peak_rss_after_gpu_init_bytes": 364650496,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6729760768,
+      "peak_bytes": 622854144,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 92633985,
+    "wall_seconds": 9.278,
+    "seconds": {
+      "download": 0.136,
+      "build": 8.972,
+      "upload": 0.166
+    },
+    "upload_waits": {
+      "part": 0.007,
+      "check": 0.0,
+      "finish": 0.125
+    },
+    "peak_rss_bytes": 854654976,
+    "peak_rss_after_gpu_init_bytes": 364863488,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6717177856,
+      "peak_bytes": 635437056,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 102864769,
+    "wall_seconds": 10.119,
+    "seconds": {
+      "download": 0.143,
+      "build": 9.804,
+      "upload": 0.169
+    },
+    "upload_waits": {
+      "part": 0.014,
+      "check": 0.0,
+      "finish": 0.12
+    },
+    "peak_rss_bytes": 883687424,
+    "peak_rss_after_gpu_init_bytes": 364695552,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6700400640,
+      "peak_bytes": 652214272,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 123343233,
+    "wall_seconds": 16.397,
+    "seconds": {
+      "download": 0.138,
+      "build": 16.056,
+      "upload": 0.2
+    },
+    "upload_waits": {
+      "part": 0.018,
+      "check": 0.0,
+      "finish": 0.142
+    },
+    "peak_rss_bytes": 947658752,
+    "peak_rss_after_gpu_init_bytes": 364720128,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6666846208,
+      "peak_bytes": 685768704,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-20000x768",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 143827841,
+    "wall_seconds": 33.267,
+    "seconds": {
+      "download": 0.138,
+      "build": 32.904,
+      "upload": 0.221
+    },
+    "upload_waits": {
+      "part": 0.014,
+      "check": 0.0,
+      "finish": 0.149
+    },
+    "peak_rss_bytes": 926695424,
+    "peak_rss_after_gpu_init_bytes": 364847104,
+    "shape": {
+      "doc_count": 20000,
+      "dimension": 768,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6633291776,
+      "peak_bytes": 719323136,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 6005705,
+    "wall_seconds": 0.555,
+    "seconds": {
+      "download": 0.015,
+      "build": 0.516,
+      "upload": 0.019
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.016
+    },
+    "peak_rss_bytes": 639565824,
+    "peak_rss_after_gpu_init_bytes": 364916736,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7277117440,
+      "peak_bytes": 119537664,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 81230025,
+    "wall_seconds": 6.381,
+    "seconds": {
+      "download": 0.174,
+      "build": 6.066,
+      "upload": 0.138
+    },
+    "upload_waits": {
+      "part": 0.004,
+      "check": 0.0,
+      "finish": 0.103
+    },
+    "peak_rss_bytes": 808689664,
+    "peak_rss_after_gpu_init_bytes": 364916736,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 4
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7113539584,
+      "peak_bytes": 239075328,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 6640497,
+    "wall_seconds": 0.558,
+    "seconds": {
+      "download": 0.014,
+      "build": 0.524,
+      "upload": 0.019
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.016
+    },
+    "peak_rss_bytes": 643485696,
+    "peak_rss_after_gpu_init_bytes": 364851200,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7222591488,
+      "peak_bytes": 174063616,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 84415345,
+    "wall_seconds": 6.248,
+    "seconds": {
+      "download": 0.174,
+      "build": 5.935,
+      "upload": 0.136
+    },
+    "upload_waits": {
+      "part": 0.011,
+      "check": 0.0,
+      "finish": 0.094
+    },
+    "peak_rss_bytes": 822214656,
+    "peak_rss_after_gpu_init_bytes": 364851200,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 8
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 7046430720,
+      "peak_bytes": 306184192,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 7917913,
+    "wall_seconds": 0.645,
+    "seconds": {
+      "download": 0.015,
+      "build": 0.605,
+      "upload": 0.025
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.02
+    },
+    "peak_rss_bytes": 647843840,
+    "peak_rss_after_gpu_init_bytes": 364883968,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7103053824,
+      "peak_bytes": 293601280,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 90812633,
+    "wall_seconds": 7.002,
+    "seconds": {
+      "download": 0.169,
+      "build": 6.677,
+      "upload": 0.153
+    },
+    "upload_waits": {
+      "part": 0.01,
+      "check": 0.0,
+      "finish": 0.111
+    },
+    "peak_rss_bytes": 826494976,
+    "peak_rss_after_gpu_init_bytes": 364883968,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 16
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6803161088,
+      "peak_bytes": 549453824,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 9196953,
+    "wall_seconds": 0.596,
+    "seconds": {
+      "download": 0.013,
+      "build": 0.556,
+      "upload": 0.026
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.022
+    },
+    "peak_rss_bytes": 653836288,
+    "peak_rss_after_gpu_init_bytes": 365043712,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 6996099072,
+      "peak_bytes": 400556032,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 97209945,
+    "wall_seconds": 7.161,
+    "seconds": {
+      "download": 0.172,
+      "build": 6.841,
+      "upload": 0.145
+    },
+    "upload_waits": {
+      "part": 0.007,
+      "check": 0.0,
+      "finish": 0.103
+    },
+    "peak_rss_bytes": 844083200,
+    "peak_rss_after_gpu_init_bytes": 365043712,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 24
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6937378816,
+      "peak_bytes": 415236096,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 10477901,
+    "wall_seconds": 0.563,
+    "seconds": {
+      "download": 0.014,
+      "build": 0.518,
+      "upload": 0.031
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.025
+    },
+    "peak_rss_bytes": 658165760,
+    "peak_rss_after_gpu_init_bytes": 365047808,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7134511104,
+      "peak_bytes": 262144000,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 103606093,
+    "wall_seconds": 4.827,
+    "seconds": {
+      "download": 0.171,
+      "build": 4.493,
+      "upload": 0.158
+    },
+    "upload_waits": {
+      "part": 0.012,
+      "check": 0.0,
+      "finish": 0.109
+    },
+    "peak_rss_bytes": 857444352,
+    "peak_rss_after_gpu_init_bytes": 365047808,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 32
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6450839552,
+      "peak_bytes": 901775360,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 13035213,
+    "wall_seconds": 0.715,
+    "seconds": {
+      "download": 0.014,
+      "build": 0.663,
+      "upload": 0.039
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.032
+    },
+    "peak_rss_bytes": 654360576,
+    "peak_rss_after_gpu_init_bytes": 364818432,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7130316800,
+      "peak_bytes": 266338304,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 116399181,
+    "wall_seconds": 5.115,
+    "seconds": {
+      "download": 0.174,
+      "build": 4.757,
+      "upload": 0.181
+    },
+    "upload_waits": {
+      "part": 0.009,
+      "check": 0.0,
+      "finish": 0.128
+    },
+    "peak_rss_bytes": 878313472,
+    "peak_rss_after_gpu_init_bytes": 364818432,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 48
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6870269952,
+      "peak_bytes": 482344960,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 15594573,
+    "wall_seconds": 0.799,
+    "seconds": {
+      "download": 0.017,
+      "build": 0.739,
+      "upload": 0.042
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.035
+    },
+    "peak_rss_bytes": 658866176,
+    "peak_rss_after_gpu_init_bytes": 364765184,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7119831040,
+      "peak_bytes": 276824064,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 129204045,
+    "wall_seconds": 5.288,
+    "seconds": {
+      "download": 0.17,
+      "build": 4.916,
+      "upload": 0.199
+    },
+    "upload_waits": {
+      "part": 0.012,
+      "check": 0.0,
+      "finish": 0.137
+    },
+    "peak_rss_bytes": 904359936,
+    "peak_rss_after_gpu_init_bytes": 364765184,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 64
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6836715520,
+      "peak_bytes": 515899392,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 18149069,
+    "wall_seconds": 0.994,
+    "seconds": {
+      "download": 0.013,
+      "build": 0.925,
+      "upload": 0.055
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.046
+    },
+    "peak_rss_bytes": 664260608,
+    "peak_rss_after_gpu_init_bytes": 364736512,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7115636736,
+      "peak_bytes": 281018368,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 141996749,
+    "wall_seconds": 5.918,
+    "seconds": {
+      "download": 0.169,
+      "build": 5.519,
+      "upload": 0.226
+    },
+    "upload_waits": {
+      "part": 0.017,
+      "check": 0.0,
+      "finish": 0.155
+    },
+    "peak_rss_bytes": 933449728,
+    "peak_rss_after_gpu_init_bytes": 364736512,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 80
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6832521216,
+      "peak_bytes": 520093696,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 20705601,
+    "wall_seconds": 1.221,
+    "seconds": {
+      "download": 0.013,
+      "build": 1.145,
+      "upload": 0.062
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.052
+    },
+    "peak_rss_bytes": 668672000,
+    "peak_rss_after_gpu_init_bytes": 364953600,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7103053824,
+      "peak_bytes": 293601280,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 154789185,
+    "wall_seconds": 6.662,
+    "seconds": {
+      "download": 0.17,
+      "build": 6.238,
+      "upload": 0.249
+    },
+    "upload_waits": {
+      "part": 0.023,
+      "check": 0.0,
+      "finish": 0.17
+    },
+    "peak_rss_bytes": 955809792,
+    "peak_rss_after_gpu_init_bytes": 364953600,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 96
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6824132608,
+      "peak_bytes": 528482304,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 25823809,
+    "wall_seconds": 1.843,
+    "seconds": {
+      "download": 0.014,
+      "build": 1.769,
+      "upload": 0.059
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.048
+    },
+    "peak_rss_bytes": 679247872,
+    "peak_rss_after_gpu_init_bytes": 364544000,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7086276608,
+      "peak_bytes": 310378496,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 180372289,
+    "wall_seconds": 10.142,
+    "seconds": {
+      "download": 0.171,
+      "build": 9.695,
+      "upload": 0.272
+    },
+    "upload_waits": {
+      "part": 0.024,
+      "check": 0.0,
+      "finish": 0.185
+    },
+    "peak_rss_bytes": 1002708992,
+    "peak_rss_after_gpu_init_bytes": 364544000,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 128
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6807355392,
+      "peak_bytes": 545259520,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 36063297,
+    "wall_seconds": 5.16,
+    "seconds": {
+      "download": 0.013,
+      "build": 5.07,
+      "upload": 0.075
+    },
+    "upload_waits": {
+      "part": 0.002,
+      "check": 0.0,
+      "finish": 0.059
+    },
+    "peak_rss_bytes": 699711488,
+    "peak_rss_after_gpu_init_bytes": 364834816,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7052722176,
+      "peak_bytes": 343932928,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 231579969,
+    "wall_seconds": 25.265,
+    "seconds": {
+      "download": 0.17,
+      "build": 24.723,
+      "upload": 0.366
+    },
+    "upload_waits": {
+      "part": 0.034,
+      "check": 0.0,
+      "finish": 0.251
+    },
+    "peak_rss_bytes": 1093484544,
+    "peak_rss_after_gpu_init_bytes": 364834816,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 192
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6777995264,
+      "peak_bytes": 574619648,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-10000x128",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 46310977,
+    "wall_seconds": 14.063,
+    "seconds": {
+      "download": 0.015,
+      "build": 13.957,
+      "upload": 0.09
+    },
+    "upload_waits": {
+      "part": 0.0,
+      "check": 0.0,
+      "finish": 0.071
+    },
+    "peak_rss_bytes": 720588800,
+    "peak_rss_after_gpu_init_bytes": 365002752,
+    "shape": {
+      "doc_count": 10000,
+      "dimension": 128,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7396655104,
+      "least_free_bytes": 7019167744,
+      "peak_bytes": 377487360,
+      "read_every_us": 5000
+    }
+  },
+  {
+    "input": "l2-50000x384",
+    "run": 1,
+    "task_status": "COMPLETED_INDEX_BUILD",
+    "file_name": "vectors.faiss",
+    "file_size": 282784577,
+    "wall_seconds": 66.581,
+    "seconds": {
+      "download": 0.172,
+      "build": 65.912,
+      "upload": 0.49
+    },
+    "upload_waits": {
+      "part": 0.038,
+      "check": 0.0,
+      "finish": 0.342
+    },
+    "peak_rss_bytes": 1154400256,
+    "peak_rss_after_gpu_init_bytes": 365002752,
+    "shape": {
+      "doc_count": 50000,
+      "dimension": 384,
+      "data_type": "float",
+      "blob_dtype": "<f4",
+      "m": 256
+    },
+    "device": {
+      "total_bytes": 8585216000,
+      "free_before_bytes": 7352614912,
+      "least_free_bytes": 6748635136,
+      "peak_bytes": 603979776,
+      "read_every_us": 5000
+    }
+  }
+]

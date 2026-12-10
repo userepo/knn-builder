@@ -171,7 +171,7 @@ async fn stores_the_index_of_each_kind_of_job() {
     fp32_blob.data_type = DataType::HalfFloat;
     let mut skipped = job(&s3.bucket, "skipped", 600, 16);
     skipped.skip_stored_vectors = true;
-    // A small count, whose m the service lowers.
+    // So few vectors that the service lowers m.
     let small = job(&s3.bucket, "small", 40, 8);
     let mut byte = job(&s3.bucket, "byte", 600, 16);
     byte.data_type = DataType::Byte;
@@ -465,10 +465,10 @@ async fn fails_a_build_the_free_device_memory_cannot_hold() {
     // Free memory for the small build, not the large one, as if another
     // process had taken the rest.
     let free = u64::midpoint(
-        Fitted::device_bytes_needed(&small),
-        Fitted::device_bytes_needed(&large),
+        Fitted::default().device_bytes_needed(&small),
+        Fitted::default().device_bytes_needed(&large),
     );
-    assert!(Fitted::device_bytes_needed(&small) < free);
+    assert!(Fitted::default().device_bytes_needed(&small) < free);
     let builder = FakeBuilder::new(Duration::ZERO).with_free_device_memory(free);
     let pipeline = s3.pipeline(builder.clone());
     let large_outcome = pipeline.submit(large.clone()).outcome();
@@ -497,9 +497,9 @@ async fn needs_what_the_first_build_loads_until_a_build_ends_well() {
     }
     // Free memory a byte short of the large build as a process's first,
     // which covers it once a build has loaded what the process keeps.
-    let free = Fitted::device_bytes_needed(&first) - 1;
-    assert!(Fitted::device_bytes_needed_once_built(&later) <= free);
-    assert!(Fitted::device_bytes_needed(&small) <= free);
+    let free = Fitted::default().device_bytes_needed(&first) - 1;
+    assert!(Fitted::default().device_bytes_needed_once_built(&later) <= free);
+    assert!(Fitted::default().device_bytes_needed(&small) <= free);
     let builder = FakeBuilder::new(Duration::ZERO).with_free_device_memory(free);
     let pipeline = s3.pipeline(builder.clone());
     let first_outcome = pipeline.submit(first.clone()).outcome();

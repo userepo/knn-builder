@@ -1,11 +1,10 @@
 """Measures what a process's first build takes of the device besides a
-later one, and builds of fewer vectors than the IVF-PQ build's batch: each
-of a few inputs built alone in a process of its own, then again after a
-warm-up build, reading the free memory as often as it can (e2e build
---every 0). cuVS loads its kernels and creates its library handles in the
-first build and keeps them, so that build's peak is higher by what it
-keeps. knn-builder's cost tests hold the memory a build is forecast to need
-against both peaks.
+later one: each of a few inputs built alone in a process of its own, then
+again after a warm-up build, reading the free memory as often as it can
+(e2e build --every 0). cuVS loads its kernels and creates its library
+handles in the first build and keeps them, so that build's peak is higher
+by what it keeps. knn-builder's cost tests hold the memory a build is
+forecast to need against both peaks.
 
 Writes OUT/first.json: each build's input, m, its peak as a process's first
 build and its peak after a warm-up. In WSL, in the conda environment, with
@@ -23,8 +22,8 @@ sys.dont_write_bytecode = True  # no __pycache__ in the checkout
 import run_grid  # noqa: E402
 
 M = 16
-# make_inputs.py's set and input: two below the batch's 65,536 rows in both
-# float types, the grid's warm-up, and three sizes up to the largest.
+# make_inputs.py's set and input: 1,000 vectors in both float types, the
+# grid's warm-up, and three sizes up to the largest.
 CASES = (
     ("small", "l2-1000x64"),
     ("small", "l2-1000x64-fp16"),

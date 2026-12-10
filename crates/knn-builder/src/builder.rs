@@ -7,6 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
 
+use knn_gpu::{Cores, SearchPlan};
+
 use crate::GraphParams;
 
 /// A job's vectors in host memory, row-major, as downloaded.
@@ -123,6 +125,15 @@ pub trait Builder: Send + 'static {
     fn free_device_memory(&self) -> Option<u64> {
         None
     }
+
+    /// The cores of the GPU it builds on, which that check counts a build's
+    /// lookup tables by. Without a default: a builder that left it out
+    /// would have its builds counted on another GPU's cores.
+    fn cores(&self) -> Cores;
+
+    /// The workspace its builds plan their batches by, in bytes, which
+    /// that check batches a build's search by.
+    fn workspace(&self) -> u64;
 }
 
 /// The build itself: cuVS on the GPU, through `knn-gpu`.
@@ -133,6 +144,14 @@ impl Builder for knn_gpu::Gpu {
         knn_gpu::device_memory()
             .ok()
             .and_then(|memory| u64::try_from(memory.free).ok())
+    }
+
+    fn cores(&self) -> Cores {
+        knn_gpu::Gpu::cores(self)
+    }
+
+    fn workspace(&self) -> u64 {
+        knn_gpu::Gpu::workspace(self)
     }
 
     fn build(
@@ -173,6 +192,8 @@ pub struct FakeBuilder {
     outcome: Fake,
     builds: Arc<AtomicUsize>,
     free_device_memory: Option<u64>,
+    cores: Cores,
+    workspace: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -192,6 +213,8 @@ impl FakeBuilder {
             outcome: Fake::Graph,
             builds: Arc::default(),
             free_device_memory: None,
+            cores: Cores::RTX_4070_LAPTOP,
+            workspace: SearchPlan::MOST_WORKSPACE,
         }
     }
 
@@ -214,14 +237,24 @@ impl FakeBuilder {
         }
     }
 
+    /// The same builder, on a GPU of `cores` with a workspace of
+    /// `workspace` bytes; by default the RTX 4070's cores and the most
+    /// workspace a build plans by.
+    #[must_use]
+    pub fn on_device(self, cores: Cores, workspace: u64) -> Self {
+        Self {
+            cores,
+            workspace,
+            ..self
+        }
+    }
+
     /// Fails every build after `delay`, with `message`.
     #[must_use]
     pub fn failing(delay: Duration, message: &str) -> Self {
         Self {
-            delay,
             outcome: Fake::Fails(message.to_owned()),
-            builds: Arc::default(),
-            free_device_memory: None,
+            ..Self::new(delay)
         }
     }
 
@@ -230,10 +263,8 @@ impl FakeBuilder {
     #[must_use]
     pub fn naming_missing_vectors(delay: Duration) -> Self {
         Self {
-            delay,
             outcome: Fake::NamesMissingVectors,
-            builds: Arc::default(),
-            free_device_memory: None,
+            ..Self::new(delay)
         }
     }
 
@@ -274,6 +305,14 @@ impl FakeBuilder {
 impl Builder for FakeBuilder {
     fn free_device_memory(&self) -> Option<u64> {
         self.free_device_memory
+    }
+
+    fn cores(&self) -> Cores {
+        self.cores
+    }
+
+    fn workspace(&self) -> u64 {
+        self.workspace
     }
 
     fn build(

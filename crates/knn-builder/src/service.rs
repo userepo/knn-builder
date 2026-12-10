@@ -30,7 +30,8 @@
 //!   those that would now miss are canceled at once, so their data nodes
 //!   build the segments themselves at their next poll.
 //! - A new job also gets 507 at once when the GPU's memory cannot hold its
-//!   build, with the service's message, or when the data node, as it
+//!   build or the GPU has no kernel for the search that seeds its graph,
+//!   with the service's message, or when the data node, as it
 //!   polls, would see it ended only past its timeout, or, when asked, when
 //!   the data node would build it sooner itself (`crate::gate`). The
 //!   service takes such a job, and the data node waits for it until its
@@ -49,6 +50,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use knn_gpu::Cores;
 use knn_store::Store;
 use thiserror::Error;
 use tokio::task::JoinSet;
@@ -91,10 +93,11 @@ pub struct Settings {
     pub poll_interval: Duration,
     /// The threads the data node builds a graph on itself
     /// (`CPU_BUILD_THREADS`): when set, a job the data node would build
-    /// sooner itself is refused. Unset by default.
+    /// sooner itself is refused, up to m 16, the one m the data node's
+    /// build was measured at. Unset by default.
     pub cpu_build: Option<CpuThreads>,
     /// The GPU, as read at start; without one, no job is refused for its
-    /// device memory.
+    /// device memory, or for a search the GPU has no kernel for.
     pub device: Option<Device>,
     /// The recall check each job gets (`RECALL_CHECK_QUERIES`,
     /// `RECALL_CHECK_K`, `RECALL_CHECK_MIN`); off by default.
@@ -124,9 +127,11 @@ pub struct Device {
     /// The device memory free once the build's resources exist, in bytes:
     /// what each build, one at a time, may take.
     pub free_memory: u64,
-    /// The shared memory a block may take, in bytes, which decides the
-    /// kernels a build runs (`knn_gpu::shared_memory_per_block`).
-    pub shared_memory_per_block: usize,
+    /// Its cores, which decide the kernels a build runs and the device
+    /// memory their lookup tables take.
+    pub cores: Cores,
+    /// The workspace its builds plan their batches by, in bytes.
+    pub workspace: u64,
 }
 
 /// A job's state: the status response's `task_status`, with its
@@ -183,8 +188,9 @@ pub enum Refusal {
         /// The request's vector path.
         vector_path: String,
     },
-    /// 507: the request's memory estimate is over a limit. The service's
-    /// message.
+    /// 507: the request's memory estimate is over a limit, or the GPU
+    /// lacks the memory for its build or a kernel for its search. The
+    /// service's message.
     #[error(
         "Insufficient available resources to process job {job_id} with vector path {vector_path}"
     )]

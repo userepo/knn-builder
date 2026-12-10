@@ -297,7 +297,7 @@ pub(crate) mod tests {
 
     #[test]
     fn sizes_the_buffers_a_job_holds() {
-        // The degree is knn-gpu's to derive (m 16 is lowered at 600).
+        // The degree is knn-gpu's to derive.
         let mut job = job("bucket", 600, 16);
         let degree = knn_gpu::BuildParams::new(600, 16, 16, knn_gpu::Metric::L2)
             .unwrap()
@@ -325,9 +325,9 @@ pub(crate) mod tests {
         let plain = job.host_bytes();
         job.project_link_to_base_layer = true;
         let settings = job.projection(NonZeroUsize::MIN).unwrap();
-        // m 16, lowered to 15 at 600 vectors; the request's
-        // efConstruction; the file's metric; the service's defaults else.
-        assert_eq!(settings.m, 15);
+        // The request's m, which 600 vectors keep, and its efConstruction;
+        // the file's metric; the service's defaults else.
+        assert_eq!(settings.m, 16);
         assert_eq!(settings.ef_construction, 100);
         assert_eq!(settings.metric, knn_write::Metric::L2);
         assert_eq!(settings.links, projection::LinkSettings::default());
@@ -337,7 +337,7 @@ pub(crate) mod tests {
         let most = job.projection(NonZeroUsize::MAX).unwrap();
         assert_eq!(
             job.host_bytes(),
-            plain + projection::host_bytes(600, 60, 16, &most)
+            plain + projection::host_bytes(600, 64, 16, &most)
         );
         // Below 0, Faiss's efConstruction bounds no search; the buffers
         // stay those of a search over every promoted node.

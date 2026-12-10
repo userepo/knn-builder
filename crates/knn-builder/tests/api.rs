@@ -27,6 +27,7 @@ use knn_builder::config::Credentials;
 use knn_builder::cost::CpuThreads;
 use knn_builder::memory::{GpuMeter, Pace, Reading};
 use knn_builder::service::{Device, Service, Settings};
+use knn_gpu::Cores;
 use knn_store::{Store, Transfers};
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
@@ -625,7 +626,8 @@ async fn refuses_a_job_it_cannot_build_in_time_or_memory() {
         client_timeout: Duration::from_secs(10),
         device: Some(Device {
             free_memory: 512 << 20,
-            shared_memory_per_block: 101_376,
+            cores: Cores::RTX_4070_LAPTOP,
+            workspace: knn_gpu::SearchPlan::MOST_WORKSPACE,
         }),
         ..Settings::default()
     };
@@ -645,6 +647,31 @@ async fn refuses_a_job_it_cannot_build_in_time_or_memory() {
     );
     let page = scrape(&router).await;
     let too_large = r#"knn_builder_build_requests_total{result="too_large"}"#;
+    assert_eq!(value(&page, too_large), Some(1.0));
+    // With all the memory it asks for, a build no search kernel runs: in
+    // inner product, past 12,672 dimensions none fits a block of the 4070.
+    let any_memory = Settings {
+        device: Some(Device {
+            free_memory: u64::MAX,
+            cores: Cores::RTX_4070_LAPTOP,
+            workspace: knn_gpu::SearchPlan::MOST_WORKSPACE,
+        }),
+        ..Settings::default()
+    };
+    let router = api::app(
+        service(
+            nowhere().await,
+            FakeBuilder::new(Duration::ZERO),
+            any_memory,
+        ),
+        None,
+    );
+    let mut no_kernel = small_body("no-kernel");
+    no_kernel["dimension"] = json!(12_676);
+    no_kernel["index_parameters"] = json!({"space_type": "innerproduct"});
+    let answer = post(&router, &no_kernel).await;
+    assert_eq!(answer.status, 507, "{}", answer.body);
+    let page = scrape(&router).await;
     assert_eq!(value(&page, too_large), Some(1.0));
     // With the memory, the data node's 10 s timeout refuses it.
     let short = Settings {

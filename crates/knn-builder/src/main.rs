@@ -67,11 +67,12 @@ async fn main() -> ExitCode {
     };
     // Read once the build's resources exist, so their memory is not
     // counted free.
-    config.service.device = match device() {
+    config.service.device = match device(&builder) {
         Ok(device) => {
             tracing::info!(
                 free_mib = device.free_memory >> 20,
-                shared_memory_per_block = device.shared_memory_per_block,
+                cores = device.cores.count,
+                shared_memory_per_block = device.cores.shared_memory_per_block,
                 "GPU"
             );
             Some(device)
@@ -140,22 +141,21 @@ fn builder() -> Result<knn_builder::FakeBuilder, String> {
     Err("built without the gpu feature, so there is no GPU to build on".to_owned())
 }
 
-/// The GPU's free memory and the shared memory a block may take.
+/// The GPU's free memory, its cores and its builds' workspace.
 #[cfg(feature = "gpu")]
-fn device() -> Result<Device, String> {
+fn device(gpu: &knn_gpu::Gpu) -> Result<Device, String> {
     let memory = knn_gpu::device_memory().map_err(|error| error.to_string())?;
-    let shared_memory_per_block =
-        knn_gpu::shared_memory_per_block().map_err(|error| error.to_string())?;
     Ok(Device {
         free_memory: u64::try_from(memory.free).unwrap_or(u64::MAX),
-        shared_memory_per_block,
+        cores: gpu.cores(),
+        workspace: gpu.workspace(),
     })
 }
 
 /// No GPU without the `gpu` feature: never called, the builder having
 /// failed first.
 #[cfg(not(feature = "gpu"))]
-fn device() -> Result<Device, String> {
+fn device(_: &knn_builder::FakeBuilder) -> Result<Device, String> {
     Err("built without the gpu feature".to_owned())
 }
 

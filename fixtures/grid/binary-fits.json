@@ -2,22 +2,22 @@
  "failed_builds": [],
  "build_seconds": {
   "terms": {
-   "n d": 4.492611318137086e-08,
-   "n g": 1.5613315929213533e-08,
-   "n g^2": 2.484567308376237e-11,
-   "n g^2 d": 1.4989317810894672e-13
+   "n d": 4.588607728129434e-08,
+   "n g^2": 1.7470522300005183e-10,
+   "n g^2 d": 5.85440225106191e-14,
+   "n max((g/256)^4 - 1, 0)": 3.934755753688982e-06
   },
   "train": {
-   "points": 22,
-   "median_abs": 0.0878,
-   "max_abs": 0.1876,
-   "most_under": -0.162
+   "points": 34,
+   "median_abs": 0.0665,
+   "max_abs": 0.1835,
+   "most_under": -0.1582
   },
   "held_out": {
-   "points": 8,
-   "median_abs": 0.0481,
-   "max_abs": 0.1276,
-   "most_under": -0.1276
+   "points": 10,
+   "median_abs": 0.0373,
+   "max_abs": 0.1437,
+   "most_under": -0.1437
   }
  },
  "file_bytes": {

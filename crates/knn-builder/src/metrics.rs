@@ -102,8 +102,8 @@ label! {
         Conflict => "conflict",
         /// 507: the job store is full.
         StoreFull => "store_full",
-        /// 507: a memory estimate is over a limit, or the build over the
-        /// GPU's free memory.
+        /// 507: a memory estimate is over a limit, the build over the
+        /// GPU's free memory, or its search past the GPU's kernels.
         TooLarge => "too_large",
         /// 507: the job is forecast to end past the data node's timeout.
         Late => "late",

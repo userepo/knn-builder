@@ -33,6 +33,10 @@ Usage: python make_inputs.py SET OUT_DIR [NAME...], SET one of
   grid-byte   byte inputs of 100k, 250k, 500k and 1M vectors of dimension
               128, 384 and 768, for checking the grid's models on byte
               builds (not committed), and a small one to warm up with
+  grid-small  1k to 50k vectors of dimension 128 to 1,536, two of
+              dimension 16, and fp16, byte and inner-product ones of 50k,
+              for fitting the models of the builds that probe every IVF-PQ
+              list (not committed), and the grid's input to warm up with
   binary        the committed binary fixtures (fixtures/binary/inputs),
                 in the hamming space, of 1,000 vectors and the two small
                 counts the service builds without lowering m
@@ -92,7 +96,8 @@ SETS = {
         "l2-1000x64-fp16from32": (1003, 1000, 64, "l2", "half_float", "<f4", False),
         # Graph and ID map only (k-NN sets this for Faiss multi-bit SQ).
         "l2-1000x64-skip": (1004, 1000, 64, "l2", "float", "<f4", True),
-        # Too few vectors for m = 16: the service lowers m (calculate_effective_m).
+        # Too few vectors for m = 16 while the service probed 5 lists at every
+        # size: it lowered m to 7 (calculate_effective_m).
         "l2-150x64": (1005, 150, 64, "l2", "float", "<f4", False),
     },
     "large": {
@@ -161,13 +166,46 @@ SETS = {
         "l2-1000000x384-byte": (3021, 1_000_000, 384, "l2", "byte", "<i1", False),
         "l2-1000000x768-byte": (3022, 1_000_000, 768, "l2", "byte", "<i1", False),
     },
+    "grid-small": {
+        # The grid's warm-up input, the same draw; 20,000 x 128 is the large
+        # set's.
+        "l2-10000x128": (2000, 10_000, 128, "l2", "float", "<f4", False),
+        "l2-1000x128": (6001, 1_000, 128, "l2", "float", "<f4", False),
+        "l2-1000x384": (6002, 1_000, 384, "l2", "float", "<f4", False),
+        "l2-1000x768": (6003, 1_000, 768, "l2", "float", "<f4", False),
+        "l2-1000x1536": (6004, 1_000, 1536, "l2", "float", "<f4", False),
+        "l2-5000x16": (6005, 5_000, 16, "l2", "float", "<f4", False),
+        "l2-5000x128": (6006, 5_000, 128, "l2", "float", "<f4", False),
+        "l2-5000x384": (6007, 5_000, 384, "l2", "float", "<f4", False),
+        "l2-5000x768": (6008, 5_000, 768, "l2", "float", "<f4", False),
+        "l2-5000x1536": (6009, 5_000, 1536, "l2", "float", "<f4", False),
+        "l2-20000x128": (1001, 20_000, 128, "l2", "float", "<f4", False),
+        "l2-20000x384": (6011, 20_000, 384, "l2", "float", "<f4", False),
+        "l2-20000x768": (6012, 20_000, 768, "l2", "float", "<f4", False),
+        "l2-20000x1536": (6013, 20_000, 1536, "l2", "float", "<f4", False),
+        "l2-35000x128": (6014, 35_000, 128, "l2", "float", "<f4", False),
+        "l2-35000x384": (6015, 35_000, 384, "l2", "float", "<f4", False),
+        "l2-35000x768": (6016, 35_000, 768, "l2", "float", "<f4", False),
+        "l2-35000x1536": (6017, 35_000, 1536, "l2", "float", "<f4", False),
+        "l2-50000x16": (6018, 50_000, 16, "l2", "float", "<f4", False),
+        "l2-50000x128": (6019, 50_000, 128, "l2", "float", "<f4", False),
+        "l2-50000x384": (6020, 50_000, 384, "l2", "float", "<f4", False),
+        "l2-50000x768": (6021, 50_000, 768, "l2", "float", "<f4", False),
+        "l2-50000x1536": (6022, 50_000, 1536, "l2", "float", "<f4", False),
+        "l2-50000x384-fp16": (6023, 50_000, 384, "l2", "half_float", "<f2", False),
+        "l2-50000x384-byte": (6024, 50_000, 384, "l2", "byte", "<i1", False),
+        "l2-50000x768-fp16": (6025, 50_000, 768, "l2", "half_float", "<f2", False),
+        "l2-50000x768-byte": (6026, 50_000, 768, "l2", "byte", "<i1", False),
+        "ip-50000x768": (6027, 50_000, 768, "innerproduct", "float", "<f4", False),
+    },
     "binary": {
         "hamming-1000x256-binary": (4000, 1000, 256, "hamming", "binary", "<u1", False),
         "hamming-1000x256-binary-clustered": (4001, 1000, 256, "hamming", "binary", "<u1", False),
         "hamming-1000x1024-binary-clustered": (4002, 1000, 1024, "hamming", "binary", "<u1", False),
         "hamming-1000x256-binary-skip": (4003, 1000, 256, "hamming", "binary", "<u1", True),
-        # Counts the float rule lowers m for, the second below the 64
-        # neighbors m = 16 asks for; the service keeps m at 16 for binary.
+        # Counts the float rule lowered m for with 5 lists probed, the second
+        # below the 64 neighbors m = 16 asks for, where it still does; the
+        # service keeps m at 16 for binary.
         "hamming-150x256-binary": (4004, 150, 256, "hamming", "binary", "<u1", False),
         "hamming-40x256-binary": (4005, 40, 256, "hamming", "binary", "<u1", False),
     },

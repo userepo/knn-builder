@@ -1,0 +1,57 @@
+{
+ "failed_builds": [],
+ "build_seconds": {
+  "terms": {
+   "1": 0.12084283534854162,
+   "d": 0.0009068931433148411,
+   "d, few": 0.0008198132257702754,
+   "n p d": 8.209644027958041e-10,
+   "n^2": 2.9145307044523006e-12,
+   "n p g": 3.771537829765602e-10,
+   "n p d, fused": 4.0713999977393805e-10,
+   "n p d, slow search": 1.3295043334571514e-09,
+   "n^2 d, slow search": 7.057552784371646e-12,
+   "n max((g/256)^4 - 1, 0)": 4.906445482892092e-06
+  },
+  "train": {
+   "points": 118,
+   "median_abs": 0.0752,
+   "max_abs": 0.7722,
+   "most_under": -0.7722
+  },
+  "held_out": {
+   "points": 8,
+   "median_abs": 0.0798,
+   "max_abs": 0.1317,
+   "most_under": -0.1317
+  }
+ },
+ "device_peak_bytes": {
+  "model": "max(fits.json's phases, n pq_dim + the largest chunk's buffer, lookup tables and selection + search phase)",
+  "search_phase": {
+   "1": 15838760.06683917,
+   "d": 50895.07099248442,
+   "queries lists": 20.616833286847395,
+   "rows k": 31.208974327673786
+  },
+  "fitted_to": 49,
+  "train": {
+   "points": 46,
+   "median_abs": 0.0144,
+   "max_abs": 9.8796,
+   "most_under": -0.0241
+  },
+  "held_out": {
+   "points": 8,
+   "median_abs": 0.005,
+   "max_abs": 0.543,
+   "most_under": -0.0054
+  },
+  "other_m": {
+   "points": 36,
+   "median_abs": 0.0124,
+   "max_abs": 4.4398,
+   "most_under": -0.0226
+  }
+ }
+}

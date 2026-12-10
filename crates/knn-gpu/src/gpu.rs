@@ -11,7 +11,9 @@ use std::ffi::{CStr, c_char, c_int, c_void};
 use std::fmt;
 use std::ptr::{self, NonNull};
 
-use crate::{BinaryParams, BuildParams, Error, Metric};
+use crate::{
+    BinaryParams, BuildParams, Capability, Cores, Dataset, Error, Metric, SearchPlan, pruning_room,
+};
 
 /// The shim's C interface, `cpp/knn_cagra.h`.
 mod ffi {
@@ -54,6 +56,7 @@ mod ffi {
         pub refinement_rate: f32,
         pub force_random_rotation: bool,
         pub conservative_memory_allocation: bool,
+        pub added_workspace: u64,
     }
 
     // The layout the shim asserts too.
@@ -70,7 +73,8 @@ mod ffi {
         assert!(offset_of!(Params, refinement_rate) == 40);
         assert!(offset_of!(Params, force_random_rotation) == 44);
         assert!(offset_of!(Params, conservative_memory_allocation) == 45);
-        assert!(size_of::<Params>() == 48);
+        assert!(offset_of!(Params, added_workspace) == 48);
+        assert!(size_of::<Params>() == 56);
     };
 
     /// `knn_cagra_binary_params`.
@@ -79,18 +83,21 @@ mod ffi {
         pub graph_degree: u32,
         pub intermediate_graph_degree: u32,
         pub nn_descent_niter: u32,
+        pub added_workspace: u64,
     }
 
     const _: () = {
         assert!(offset_of!(BinaryParams, graph_degree) == 0);
         assert!(offset_of!(BinaryParams, intermediate_graph_degree) == 4);
         assert!(offset_of!(BinaryParams, nn_descent_niter) == 8);
-        assert!(size_of::<BinaryParams>() == 12);
+        assert!(offset_of!(BinaryParams, added_workspace) == 16);
+        assert!(size_of::<BinaryParams>() == 24);
     };
 
     unsafe extern "C" {
         pub(super) fn knn_cagra_gpu_create(
             gpu: *mut *mut KnnCagraGpu,
+            workspace: u64,
             message: *mut c_char,
             message_len: usize,
         ) -> c_int;
@@ -143,8 +150,22 @@ mod ffi {
         pub(super) fn cudaGetErrorString(error: c_int) -> *const c_char;
     }
 
+    /// `cudaDevAttrMultiProcessorCount`.
+    pub(super) const MULTIPROCESSOR_COUNT: c_int = 16;
+    /// `cudaDevAttrMaxThreadsPerMultiProcessor`.
+    pub(super) const MAX_THREADS_PER_MULTIPROCESSOR: c_int = 39;
+    /// `cudaDevAttrMaxSharedMemoryPerMultiprocessor`.
+    pub(super) const MAX_SHARED_MEMORY_PER_MULTIPROCESSOR: c_int = 81;
     /// `cudaDevAttrMaxSharedMemoryPerBlockOptin`.
     pub(super) const MAX_SHARED_MEMORY_PER_BLOCK_OPTIN: c_int = 97;
+    /// `cudaDevAttrMaxBlocksPerMultiprocessor`.
+    pub(super) const MAX_BLOCKS_PER_MULTIPROCESSOR: c_int = 106;
+    /// `cudaDevAttrComputeCapabilityMajor`.
+    pub(super) const COMPUTE_CAPABILITY_MAJOR: c_int = 75;
+    /// `cudaDevAttrComputeCapabilityMinor`.
+    pub(super) const COMPUTE_CAPABILITY_MINOR: c_int = 76;
+    /// `cudaDevAttrReservedSharedMemoryPerBlock`.
+    pub(super) const RESERVED_SHARED_MEMORY_PER_BLOCK: c_int = 111;
 }
 
 /// [`Error::Cuvs`] for a CUDA runtime call that returned `status`, with
@@ -186,37 +207,38 @@ pub fn device_memory() -> Result<DeviceMemory, Error> {
     Err(runtime_error("cudaMemGetInfo", status))
 }
 
-/// The shared memory a block may take on the device current on the calling
-/// thread, opting in past the default (`sharedMemPerBlockOptin`), in bytes:
-/// what decides which IVF-PQ search kernel cuVS can run.
-///
-/// # Errors
-///
-/// Returns [`Error::Cuvs`] naming `cudaGetDevice` or
-/// `cudaDeviceGetAttribute` when the runtime fails.
-pub fn shared_memory_per_block() -> Result<usize, Error> {
+/// The cores of the device current on the calling thread.
+fn cores() -> Result<Cores, Error> {
     let mut device = 0;
     // SAFETY: a valid out-pointer, written and not kept.
     let status = unsafe { ffi::cudaGetDevice(&raw mut device) };
     if status != 0 {
         return Err(runtime_error("cudaGetDevice", status));
     }
-    let mut bytes = 0;
-    // SAFETY: a valid out-pointer, written and not kept; the attribute and
-    // the device are the runtime's own values.
-    let status = unsafe {
-        ffi::cudaDeviceGetAttribute(
-            &raw mut bytes,
-            ffi::MAX_SHARED_MEMORY_PER_BLOCK_OPTIN,
-            device,
-        )
+    let read = |attribute: c_int| {
+        let mut value = 0;
+        // SAFETY: a valid out-pointer, written and not kept; the attribute
+        // and the device are the runtime's own values.
+        let status = unsafe { ffi::cudaDeviceGetAttribute(&raw mut value, attribute, device) };
+        if status != 0 {
+            return Err(runtime_error("cudaDeviceGetAttribute", status));
+        }
+        u32::try_from(value).map_err(|_| Error::Cuvs {
+            call: "cudaDeviceGetAttribute",
+            message: format!("{value} for attribute {attribute}"),
+        })
     };
-    if status != 0 {
-        return Err(runtime_error("cudaDeviceGetAttribute", status));
-    }
-    usize::try_from(bytes).map_err(|_| Error::Cuvs {
-        call: "cudaDeviceGetAttribute",
-        message: format!("{bytes} bytes of shared memory a block"),
+    Ok(Cores {
+        count: read(ffi::MULTIPROCESSOR_COUNT)?,
+        threads: read(ffi::MAX_THREADS_PER_MULTIPROCESSOR)?,
+        blocks: read(ffi::MAX_BLOCKS_PER_MULTIPROCESSOR)?,
+        shared_memory: read(ffi::MAX_SHARED_MEMORY_PER_MULTIPROCESSOR)?,
+        shared_memory_per_block: read(ffi::MAX_SHARED_MEMORY_PER_BLOCK_OPTIN)?,
+        reserved_per_block: read(ffi::RESERVED_SHARED_MEMORY_PER_BLOCK)?,
+        capability: Capability {
+            major: read(ffi::COMPUTE_CAPABILITY_MAJOR)?,
+            minor: read(ffi::COMPUTE_CAPABILITY_MINOR)?,
+        },
     })
 }
 
@@ -318,6 +340,15 @@ impl HostVectors<'_> {
             Self::I8(_) => ffi::I8,
         }
     }
+
+    /// The bytes of one value.
+    fn value_bytes(&self) -> u32 {
+        match self {
+            Self::F32(_) => 4,
+            Self::F16(_) => 2,
+            Self::I8(_) => 1,
+        }
+    }
 }
 
 /// The type and count only: a build's vectors run to millions of values.
@@ -402,21 +433,58 @@ impl fmt::Debug for Graph {
 #[derive(Debug)]
 pub struct Gpu {
     resources: Resources,
+    cores: Cores,
+    workspace: u64,
 }
 
 impl Gpu {
-    /// Creates the resources, with a workspace (what cuVS plans its batches
-    /// by) of a quarter of the device's memory, at most 2 GiB: so every GPU
-    /// of 8 GB or more batches a build alike, and takes the device memory
-    /// it takes on one.
+    /// Creates the resources for the device current on the calling thread.
+    ///
+    /// Their workspace, the device memory cuVS plans its batches by, is a
+    /// quarter of the device's memory, as RAFT's default, but at most
+    /// [`SearchPlan::MOST_WORKSPACE`], so every GPU of 8 GiB or more batches a
+    /// build alike. The RTX 4070 reports a little under 8 GiB, so its workspace
+    /// falls just short of the cap and halves some batches sooner. A build
+    /// whose search, or the pruning of its graph, would not fit the
+    /// workspace gets the room it needs ([`SearchPlan::added_workspace`],
+    /// [`pruning_room`](crate::pruning_room)).
     ///
     /// # Errors
     ///
-    /// Returns [`Error::Cuvs`] when they cannot be created.
+    /// Returns [`Error::Cuvs`] when they cannot be created, or the device's
+    /// memory or cores cannot be read.
     pub fn new() -> Result<Self, Error> {
+        let total = u64::try_from(device_memory()?.total).unwrap_or(u64::MAX);
+        Self::with_workspace((total / 4).min(SearchPlan::MOST_WORKSPACE))
+    }
+
+    /// Creates the resources for the device current on the calling thread,
+    /// with a workspace of `workspace` bytes, which builds plan their
+    /// batches by as by [`Gpu::new`]'s, adding the room they need.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Cuvs`] when they cannot be created, as with a
+    /// workspace of 0, or the device's cores cannot be read.
+    pub fn with_workspace(workspace: u64) -> Result<Self, Error> {
         Ok(Self {
-            resources: Resources::new()?,
+            resources: Resources::new(workspace)?,
+            cores: cores()?,
+            workspace,
         })
+    }
+
+    /// The cores of the device that was current when this was created.
+    #[must_use]
+    pub fn cores(&self) -> Cores {
+        self.cores
+    }
+
+    /// The workspace builds plan their batches by, in bytes, before any
+    /// room a build adds.
+    #[must_use]
+    pub fn workspace(&self) -> u64 {
+        self.workspace
     }
 
     /// Builds the CAGRA graph of `vectors`, rows of `dimension`, as the
@@ -450,7 +518,15 @@ impl Gpu {
         );
         let degree = params.graph_degree as usize;
         let (mut neighbors, len) = graph_buffer(rows, degree)?;
-        let shim_params = shim_params(params);
+        let dataset = Dataset {
+            rows: u32::try_from(rows).map_err(|_| not_rows())?,
+            dimension: u32::try_from(dimension).map_err(|_| not_rows())?,
+            value_bytes: vectors.value_bytes(),
+        };
+        // Where no kernel fits, cuVS fails the build with its own message.
+        let added = SearchPlan::new(&self.cores, params, dataset, self.workspace)
+            .map_or(0, |plan| plan.added_workspace);
+        let shim_params = shim_params(params, added);
         let mut message = Message::new();
         // SAFETY: the resources are live and used by this call alone
         // (`&mut self`); `vectors` holds rows x dimension values of the type
@@ -526,6 +602,11 @@ impl Gpu {
             graph_degree: params.graph_degree,
             intermediate_graph_degree: params.graph_degree,
             nn_descent_niter: BinaryParams::NN_DESCENT_NITER,
+            added_workspace: pruning_room(
+                u32::try_from(rows).unwrap_or(u32::MAX),
+                params.graph_degree,
+                self.workspace,
+            ),
         };
         let mut degree = 0_u32;
         let mut message = Message::new();
@@ -577,8 +658,9 @@ fn graph_buffer(rows: usize, degree: usize) -> Result<(Vec<u32>, usize), Error> 
     Ok((buffer, len))
 }
 
-/// The shim's parameters: the request's, and the values the service fixes.
-fn shim_params(params: &BuildParams) -> ffi::Params {
+/// The shim's parameters: the request's, the values the service fixes, and
+/// the workspace to add for the build, in bytes.
+fn shim_params(params: &BuildParams, added_workspace: u64) -> ffi::Params {
     ffi::Params {
         metric: match params.metric {
             Metric::L2 => ffi::L2,
@@ -590,11 +672,12 @@ fn shim_params(params: &BuildParams) -> ffi::Params {
         kmeans_n_iters: BuildParams::KMEANS_N_ITERS,
         pq_bits: BuildParams::PQ_BITS,
         pq_dim: params.pq_dim,
-        n_probes: BuildParams::N_PROBES,
+        n_probes: params.n_probes,
         kmeans_trainset_fraction: BuildParams::KMEANS_TRAINSET_FRACTION,
         refinement_rate: BuildParams::REFINEMENT_RATE,
         force_random_rotation: BuildParams::FORCE_RANDOM_ROTATION,
         conservative_memory_allocation: BuildParams::CONSERVATIVE_MEMORY_ALLOCATION,
+        added_workspace,
     }
 }
 
@@ -651,13 +734,19 @@ fn check(status: c_int, message: &Message, entry: &'static str) -> Result<(), Er
 struct Resources(NonNull<ffi::KnnCagraGpu>);
 
 impl Resources {
-    fn new() -> Result<Self, Error> {
+    /// The resources, with a workspace of `workspace` bytes.
+    fn new(workspace: u64) -> Result<Self, Error> {
         let mut handle = ptr::null_mut();
         let mut message = Message::new();
         // SAFETY: `handle` is a valid out-pointer and `message` a buffer of
         // its length.
         let status = unsafe {
-            ffi::knn_cagra_gpu_create(&raw mut handle, message.as_mut_ptr(), message.len())
+            ffi::knn_cagra_gpu_create(
+                &raw mut handle,
+                workspace,
+                message.as_mut_ptr(),
+                message.len(),
+            )
         };
         check(status, &message, "knn_cagra_gpu_create")?;
         NonNull::new(handle).map(Self).ok_or_else(|| Error::Cuvs {

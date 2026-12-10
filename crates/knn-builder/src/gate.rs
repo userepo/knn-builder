@@ -1,11 +1,11 @@
 //! What lets a new job in, once the upstream service's own checks have:
-//! whether the GPU has the memory for its build, whether it would end
-//! before the data node stops waiting for it, and, when asked, whether the
-//! data node would build it sooner itself. A job refused here gets 507 at
-//! once, which k-NN does not retry: the data node builds the segment on its
-//! CPU now, rather than after a timeout. As jobs end, and the forecast
-//! learns from them, the jobs let in and not yet building are forecast
-//! again, and those that would now miss are named, to be dropped.
+//! whether the GPU can run its build and has the memory for it, whether it
+//! would end before the data node stops waiting for it, and, when asked,
+//! whether the data node would build it sooner itself. A job refused here
+//! gets 507 at once, which k-NN does not retry: the data node builds the
+//! segment on its CPU now, rather than after a timeout. As jobs end, and
+//! the forecast learns from them, the jobs let in and not yet building are
+//! forecast again, and those that would now miss are named, to be dropped.
 //!
 //! The data node's wait starts when its request returns. It asks for the
 //! job's status first after three poll intervals and then once an interval,
@@ -53,7 +53,8 @@ impl Gate {
             ..Fitted::default()
         };
         let model = settings.device.map_or(fitted, |device| Fitted {
-            shared_memory_per_block: device.shared_memory_per_block,
+            cores: device.cores,
+            workspace: device.workspace,
             ..fitted
         });
         #[expect(
@@ -86,7 +87,16 @@ impl Gate {
         now: Instant,
     ) -> Result<Admitted, Refusal> {
         if let Some(free) = self.device_memory {
-            let needed = Fitted::device_bytes_needed(job);
+            let model = self.forecaster.model();
+            // cuVS would fail the build only once the vectors are down.
+            if !model.has_search_kernel(job) {
+                tracing::info!(%job_id, vector_path, "no search kernel on the GPU for the build");
+                return Err(Refusal::TooLarge {
+                    job_id: job_id.clone(),
+                    vector_path: vector_path.to_owned(),
+                });
+            }
+            let needed = model.device_bytes_needed(job);
             if needed > free {
                 tracing::info!(
                     %job_id,
@@ -113,11 +123,14 @@ impl Gate {
                 timeout: whole_seconds(self.timeout),
             });
         }
-        if let Some(threads) = self.cpu {
+        // A job past m 16, where no CPU build was measured, goes in.
+        let cpu = self
+            .cpu
+            .and_then(|threads| Fitted::cpu_seconds(job, threads));
+        if let Some(cpu) = cpu {
             // The data node sees the job ended at a poll, then reads the
             // index back about as fast as the service wrote it.
             let remote = self.seen(ends) + self.forecaster.stages(job).upload;
-            let cpu = Fitted::cpu_seconds(job, threads);
             if remote > cpu {
                 return Err(Refusal::CpuSooner {
                     job_id: job_id.clone(),
@@ -214,12 +227,15 @@ fn whole_seconds(seconds: f64) -> u64 {
 mod tests {
     use std::time::{Duration, Instant};
 
+    use knn_gpu::{Cores, SearchPlan};
+
     use super::Gate;
+    use crate::cost::tests::{H100, LAPTOP_WORKSPACE};
     use crate::cost::{CpuThreads, Fitted};
     use crate::job::tests::job;
     use crate::request::JobId;
     use crate::service::{Device, Refusal, Settings};
-    use crate::{InFlight, Job, Stage};
+    use crate::{InFlight, Job, SpaceType, Stage};
 
     fn admit(gate: &Gate, job: &Job, in_flight: &[InFlight]) -> Result<f64, Refusal> {
         gate.admit(
@@ -246,7 +262,8 @@ mod tests {
         let gate = Gate::new(&Settings {
             device: Some(Device {
                 free_memory: 512 << 20,
-                shared_memory_per_block: 101_376,
+                cores: Cores::RTX_4070_LAPTOP,
+                workspace: SearchPlan::MOST_WORKSPACE,
             }),
             ..Settings::default()
         });
@@ -256,6 +273,78 @@ mod tests {
             Err(Refusal::TooLarge { .. })
         ));
         assert!(admit(&gate, &job("bucket", 100_000, 128), &[]).is_ok());
+    }
+
+    #[test]
+    fn refuses_a_build_no_search_kernel_runs() {
+        // All the memory any build asks for: only the kernel decides.
+        let gate = Gate::new(&Settings {
+            device: Some(Device {
+                free_memory: u64::MAX,
+                cores: Cores::RTX_4070_LAPTOP,
+                workspace: SearchPlan::MOST_WORKSPACE,
+            }),
+            ..Settings::default()
+        });
+        // In inner product, past 12,672 dimensions no kernel fits a block
+        // of the RTX 4070; in L2, every dimension k-NN takes does.
+        let inner = |dimension| Job {
+            space_type: SpaceType::InnerProduct,
+            ..job("bucket", 10_000, dimension)
+        };
+        assert!(matches!(
+            admit(&gate, &inner(12_676), &[]),
+            Err(Refusal::TooLarge { .. })
+        ));
+        assert!(admit(&gate, &inner(12_672), &[]).is_ok());
+        assert!(admit(&gate, &job("bucket", 10_000, 16_000), &[]).is_ok());
+        // Without a GPU read, the cores are not known.
+        let unread = Gate::new(&Settings::default());
+        assert!(admit(&unread, &inner(12_676), &[]).is_ok());
+    }
+
+    #[test]
+    fn counts_the_build_on_the_gpu_it_is_on() {
+        let on = |cores, workspace, free_memory| {
+            Gate::new(&Settings {
+                device: Some(Device {
+                    free_memory,
+                    cores,
+                    workspace,
+                }),
+                ..Settings::default()
+            })
+        };
+        // An H100's blocks take the inner-product search past 12,672
+        // dimensions, which the 4070's cannot.
+        let inner = Job {
+            space_type: SpaceType::InnerProduct,
+            ..job("bucket", 10_000, 12_676)
+        };
+        let most = SearchPlan::MOST_WORKSPACE;
+        assert!(admit(&on(H100, most, u64::MAX), &inner, &[]).is_ok());
+        // In the 4070's own workspace cuVS halves the search's batches of
+        // 50,000 vectors of 700 at m 32, which it does not in 2 GiB: memory
+        // for the halved batches only.
+        let halved = Job {
+            m: 32,
+            ..job("bucket", 50_000, 700)
+        };
+        let laptop = Cores::RTX_4070_LAPTOP;
+        let needed = |workspace| {
+            Fitted {
+                workspace,
+                ..Fitted::default()
+            }
+            .device_bytes_needed(&halved)
+        };
+        let free = needed(LAPTOP_WORKSPACE);
+        assert!(free < needed(most));
+        assert!(admit(&on(laptop, LAPTOP_WORKSPACE, free), &halved, &[]).is_ok());
+        assert!(matches!(
+            admit(&on(laptop, most, free), &halved, &[]),
+            Err(Refusal::TooLarge { .. })
+        ));
     }
 
     #[test]
@@ -309,6 +398,14 @@ mod tests {
         // A large one: back in under a minute, against more than one on
         // the CPU.
         assert!(admit(&gate, &job("bucket", 1_000_000, 768), &[]).is_ok());
+        // Past m 16, the one m the CPU was measured at, the two are not
+        // compared: the small job goes in at m 17, and 1M vectors of 768
+        // at m 32, which the data node would see back, its last poll and
+        // the reading of the index counted, after 112 s, against 101 s on
+        // the CPU at m 16.
+        let wider = |job: Job, m| Job { m, ..job };
+        assert!(admit(&gate, &wider(small.clone(), 17), &[]).is_ok());
+        assert!(admit(&gate, &wider(job("bucket", 1_000_000, 768), 32), &[]).is_ok());
         // Unasked, the small one goes in.
         assert!(admit(&Gate::new(&Settings::default()), &small, &[]).is_ok());
     }

@@ -78,13 +78,17 @@ struct Configuration {
     degree: u32,
     space_type: SpaceType,
     data_type: DataType,
+    /// Whether the build probes every IVF-PQ list, as one of few vectors
+    /// does: the model of such a build is another, and so is what it gets
+    /// wrong.
+    every_list: bool,
 }
 
 impl Configuration {
     fn of(job: &Job) -> Self {
-        let pq_dim = match job.graph_params() {
-            Ok(GraphParams::IvfPq(params)) => params.pq_dim,
-            Ok(GraphParams::Binary(_)) | Err(_) => 0,
+        let (pq_dim, every_list) = match job.graph_params() {
+            Ok(GraphParams::IvfPq(params)) => (params.pq_dim, params.probes_every_list()),
+            Ok(GraphParams::Binary(_)) | Err(_) => (0, false),
         };
         // The space the kernels run in: a binary build is in Hamming
         // distance whatever the request says, and any other build under
@@ -99,6 +103,7 @@ impl Configuration {
             degree: job.graph_degree().unwrap_or(0),
             space_type,
             data_type: job.data_type,
+            every_list,
         }
     }
 }
@@ -146,6 +151,11 @@ impl<M: StageModel> Forecaster<M> {
             check: Ratio::default(),
             builds: HashMap::new(),
         }
+    }
+
+    /// The model, as it was given.
+    pub fn model(&self) -> &M {
+        &self.model
     }
 
     /// Learns from a job that ended with its index stored, by how long
@@ -721,5 +731,20 @@ mod tests {
         }
         assert!((build(&forecaster, &other) - 2.0).abs() < 1e-3);
         assert!((build(&forecaster, &slow) - 8.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn learns_the_builds_that_probe_every_list_apart() {
+        let mut forecaster = Forecaster::new(fixed, u64::MAX);
+        // The same dimension and m, at 50,000 vectors, the most that probe
+        // every list, and one more.
+        let small = job("bucket", 50_000, 64);
+        let large = job("bucket", 50_001, 64);
+        for _ in 0..60 {
+            forecaster.learn(&small, &timings(1.0, 8.0, 1.0));
+            forecaster.learn(&large, &timings(1.0, 2.0, 1.0));
+        }
+        assert!((build(&forecaster, &small) - 8.0).abs() < 1e-3);
+        assert!((build(&forecaster, &large) - 2.0).abs() < 1e-3);
     }
 }

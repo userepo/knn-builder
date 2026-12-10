@@ -2,26 +2,26 @@
  {
   "input": "l2-1000x64",
   "m": 16,
-  "first_peak_bytes": 58720256,
-  "peak_bytes": 16777216
+  "first_peak_bytes": 73400320,
+  "peak_bytes": 29360128
  },
  {
   "input": "l2-1000x64-fp16",
   "m": 16,
-  "first_peak_bytes": 58720256,
-  "peak_bytes": 16777216
+  "first_peak_bytes": 73400320,
+  "peak_bytes": 29360128
  },
  {
   "input": "l2-10000x128",
   "m": 16,
-  "first_peak_bytes": 85983232,
-  "peak_bytes": 41943040
+  "first_peak_bytes": 295698432,
+  "peak_bytes": 251658240
  },
  {
   "input": "l2-20000x128",
   "m": 16,
-  "first_peak_bytes": 85983232,
-  "peak_bytes": 41943040
+  "first_peak_bytes": 396361728,
+  "peak_bytes": 352321536
  },
  {
   "input": "l2-100000x768",

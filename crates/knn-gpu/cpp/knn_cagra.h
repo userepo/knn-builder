@@ -50,6 +50,8 @@ typedef struct knn_cagra_params {
   float refinement_rate;
   bool force_random_rotation;
   bool conservative_memory_allocation;
+  /* Bytes of workspace to add for this build: see knn_cagra_gpu_create. */
+  uint64_t added_workspace;
 } knn_cagra_params;
 
 /* The values of a binary build, an NN-descent graph in Hamming distance,
@@ -58,6 +60,8 @@ typedef struct knn_cagra_binary_params {
   uint32_t graph_degree;
   uint32_t intermediate_graph_degree;
   uint32_t nn_descent_niter;
+  /* Bytes of workspace to add for this build: see knn_cagra_gpu_create. */
+  uint64_t added_workspace;
 } knn_cagra_binary_params;
 
 /*
@@ -68,10 +72,14 @@ typedef struct knn_cagra_binary_params {
 
 /*
  * Creates the resources; raft takes the device current at the first build.
- * Their workspace, what cuVS plans its batches by, is a quarter of the memory
- * of the device current now, at most 2 GiB.
+ * Their workspace, the device memory cuVS plans its batches by, is
+ * `workspace` bytes, more than 0. A build can add to it
+ * (knn_cagra_params.added_workspace, knn_cagra_binary_params.added_workspace).
  */
-int knn_cagra_gpu_create(knn_cagra_gpu** gpu, char* message, size_t message_len);
+int knn_cagra_gpu_create(knn_cagra_gpu** gpu,
+                         uint64_t workspace,
+                         char* message,
+                         size_t message_len);
 
 /* Destroys resources from knn_cagra_gpu_create; null is ignored. */
 void knn_cagra_gpu_destroy(knn_cagra_gpu* gpu);

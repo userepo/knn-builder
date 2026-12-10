@@ -74,13 +74,13 @@ python tools/baseline/device_peaks.py $OUT
 
 ## Oracle
 
-`oracle/oracle.py` writes the file the service writes from the CAGRA graph, the input blobs and the request (`input.json`), replaying `GpuIndexCagra::copyTo` and `write_index`. `check` takes only the graph from each service-built file, checks its degree against the request, rebuilds the file and compares:
+`oracle/oracle.py` writes the file the service writes from the CAGRA graph, the input blobs and the request (`input.json`), replaying `GpuIndexCagra::copyTo` and `write_index`. `check` takes only the graph from each service-built file, checks its degree against the request, rebuilds the file and compares. `--five-lists` is for the files of a service up to ea7db9f, the pinned images among them, which probed 5 IVF-PQ lists at every size and lowered m to 7 for 150 vectors, where `knn-gpu` now keeps 16 (`docs/params.md`):
 
 ```sh
-$RUN $BASE tools/oracle/oracle.py check fixtures/service fixtures/inputs
-$RUN $BASE tools/oracle/oracle.py check target/baseline/small fixtures/inputs
-$RUN $BASE tools/oracle/oracle.py check fixtures/byte/service fixtures/byte/inputs
-$RUN $BASE tools/oracle/oracle.py check fixtures/binary/service fixtures/binary/inputs
+$RUN $BASE tools/oracle/oracle.py check --five-lists fixtures/service fixtures/inputs
+$RUN $BASE tools/oracle/oracle.py check --five-lists target/baseline/small fixtures/inputs
+$RUN $BASE tools/oracle/oracle.py check --five-lists fixtures/byte/service fixtures/byte/inputs
+$RUN $BASE tools/oracle/oracle.py check --five-lists fixtures/binary/service fixtures/binary/inputs
 ```
 
 A binary file's graph is read from its bytes, since Faiss reads no binary graph without its vectors.
@@ -103,10 +103,11 @@ $RUN $BASE tools/oracle/level_tables.py crates/knn-write/tests/data/level_tables
 $RUN $API tools/oracle/projection.py crates/knn-write/tests/data/projection.json
 ```
 
-`oracle/build_tables.py` writes `knn-gpu`'s test data from the service's own code: the IVF-PQ list count and lowered m for every vector count up to 3,000, a stride of 97 to 60,000 (where m = 128 stops being lowered) and a spread to 2^31 - 1, the PQ dimension, and numpy's fp32 to fp16 conversion of 7,000 values. Run it in the api image, where the service's package is importable:
+`oracle/build_tables.py` writes `knn-gpu`'s test data from the service's own code: the IVF-PQ list count, the lists probed and the lowered m for every vector count up to 3,000, a stride of 97 to 60,000, both sides of 50,000 (where the service stops probing every list) and a spread to 2^31 - 1, the PQ dimension, and numpy's fp32 to fp16 conversion of 7,000 values. Run it in the api image with the service's package at 59c796a, the commit that brought the rule for small segments, mounted over the image's:
 
 ```sh
-$RUN $API tools/oracle/build_tables.py crates/knn-gpu/tests/data
+git clone https://github.com/opensearch-project/remote-vector-index-builder target/upstream-59c796a && git -C target/upstream-59c796a checkout 59c796a
+docker run --rm -v $PWD:/work -v $PWD/target/upstream-59c796a/remote_vector_index_builder:/app/remote_vector_index_builder:ro -w /work --entrypoint python $API tools/oracle/build_tables.py crates/knn-gpu/tests/data
 ```
 
 `oracle/requests.py` records how the service answers `POST /_build` bodies, for `knn-builder`'s request parser: for a body its model accepts, the parameters with defaults filled in and the job id; for any other, the status (422, or 400 for a body that is not UTF-8) and the body its own app returns. Accepted bodies are never posted, so no job starts. A body that is not UTF-8 is recorded in hex (`body_hex`). Run it in the api image:
@@ -135,7 +136,7 @@ $RUN $API tools/oracle/routes.py crates/knn-builder/tests/data/routes.json
 cargo run --release -p knn-gpu --features gpu --example build_inputs -- target/inputs-large target/rust-baseline/large20 20
 ```
 
-Then, from Windows or Linux, `python tools/baseline/score.py target/rust-baseline/large20 target/inputs-large ../knn-inspect/target/release/knn-inspect`, and the service's own 20 builds with `RUNS=20` as above. The byte parity files come from `target/inputs-byte-large` with 20 runs and `fixtures/byte/inputs` with 5, the binary ones from `target/inputs-binary-large` and `fixtures/binary/inputs` alike, and `oracle.py check` on the example's output directory rebuilds each file it wrote.
+Then, from Windows or Linux, `python tools/baseline/score.py target/rust-baseline/large20 target/inputs-large ../knn-inspect/target/release/knn-inspect`, and the service's own 20 builds with `RUNS=20` as above. The byte parity files come from `target/inputs-byte-large` with 20 runs and `fixtures/byte/inputs` with 5, the binary ones from `target/inputs-binary-large` and `fixtures/binary/inputs` alike, and `oracle.py check`, without `--five-lists`, on the example's output directory rebuilds each file it wrote.
 
 ## End to end
 
@@ -172,7 +173,7 @@ for f in target/cluster/*/*/*.faiss ../knn-inspect/fixtures/opensearch-3.9.0-rem
 docker compose -f tools/cluster/docker-compose.yml down -v
 ```
 
-Where the fixtures hold the same segment built by the upstream service (float `l2` and `cosinesimil`, half_float `l2`, on-disk `l2`, byte `l2`, binary `hamming`), knn-builder's file has its layout and its size. On a run of 2026-10-29 it also had its recall@10 on 200 of its own vectors (1.0, 0.9995, 1.0, 0.984, 1.0 and 1.0; 0.9995 for byte `innerproduct`, 1.0 for 2,000 binary vectors), and each byte and binary index found every one of 20 of its own vectors among its 10 nearest when searched; the GPU build is not deterministic, so another run's recall can differ in its last digits. cuVS refuses a CAGRA build of a small inner-product or cosine set, 500 random vectors here, as it did for the upstream service when those fixtures were built, and the node then builds the segment itself; 2,000 build.
+Where the fixtures hold the same segment built by the upstream service (float `l2` and `cosinesimil`, half_float `l2`, on-disk `l2`, byte `l2`, binary `hamming`), knn-builder's file has its layout and its size. On a run of 2026-10-29 it also had its recall@10 on 200 of its own vectors (1.0, 0.9995, 1.0, 0.984, 1.0 and 1.0; 0.9995 for byte `innerproduct`, 1.0 for 2,000 binary vectors), and each byte and binary index found every one of 20 of its own vectors among its 10 nearest when searched; the GPU build is not deterministic, so another run's recall can differ in its last digits. On that run cuVS refused a CAGRA build of a small inner-product or cosine set, 500 random vectors, as it did for the upstream service when those fixtures were built, and the node then built the segment itself; 2,000 built. Both services now probe every list of so small a segment (`docs/params.md`); knn-gpu's own builds of 500 such vectors succeed, and the cluster run was not repeated.
 
 ## Burst
 
@@ -232,11 +233,14 @@ For the service, start `localstack` and `service` with `docker compose ... up -d
 
 ## Stage times and device memory
 
-`grid/run_grid.py` runs `make_inputs.py`'s `grid` set through the same `e2e` example, one input at a time, since the 29 inputs (100k, 250k, 500k and 1M vectors of dimension 128, 384 and 768, fp32 and fp16, with 750k fp32 at each dimension and 2M fp32 at 128 and 384) take 22 GB: it writes an input, uploads it, builds it with m 16 and with m 32, each in a process of its own after a warm-up build of a small input, then deletes it. Each build records its stage times, its index file's size, and the device memory it took at its peak (the free memory before it less the least seen free while it ran, read every 5 ms through `knn_gpu::device_memory`). Samples every 5 ms can miss an allocation shorter than that, so `grid/check_peaks.py` rebuilds five inputs reading the free memory as often as it can (`e2e build --every 0`), whose peaks the 5 ms ones should match, and twice more with device memory held as another process would hold it (`e2e build --leave`, through `knn_gpu::Reservation`): leaving the sampled peak plus 2% and 16 MiB free must complete, and leaving 90% of it must fail out of device memory. Under WSL2 the second completes as well, since the driver pages device memory out to the host rather than refuse it, so there the pair proves nothing and `check.json` says so; on a native Linux driver it checks the peak itself. The briefest builds can hold the IVF-PQ build's batch of vectors for less than 5 ms, so `grid/tight_peaks.py` rebuilds every float and byte input of 250,000 vectors or fewer reading the free memory as often as it can, into `tight.json`, and `fit.py` takes each build's peak as the larger of its two readings; the stage times stay those of the 5 ms run, which a busy sampler could slow. Every one of those builds follows a warm-up build, so `grid/first_builds.py` builds six inputs, from 1,000 to 1M vectors, each as its process's first build and again after a warm-up, into `first.json`: what a first build takes besides, and what builds of fewer vectors than the IVF-PQ build's batch take. `grid/cpu_hnsw.py` times the build a data node runs itself, Faiss's HNSW over the same float vectors, on 1 and 4 threads (k-NN's `knn.algo_param.index_thread_qty`: 4 on a node of 32 processors or more), with faiss-cpu 1.15.1. `grid/fit.py` fits a model of each quantity and scores it on the builds it left out. In WSL, in the conda environment, with LocalStack and the S3 settings as above, and faiss-cpu in a venv of its own (`$FAISS_PY`):
+`grid/run_grid.py` runs `make_inputs.py`'s `grid` set through the same `e2e` example, one input at a time, since the 29 inputs (100k, 250k, 500k and 1M vectors of dimension 128, 384 and 768, fp32 and fp16, with 750k fp32 at each dimension and 2M fp32 at 128 and 384) take 22 GB: it writes an input, uploads it, builds it with m 16 and with m 32, each in a process of its own after a warm-up build of a small input, then deletes it. Each build records its stage times, its index file's size, and the device memory it took at its peak (the free memory before it less the least seen free while it ran, read every 5 ms through `knn_gpu::device_memory`). Samples every 5 ms can miss an allocation shorter than that, so `grid/check_peaks.py` rebuilds five inputs reading the free memory as often as it can (`e2e build --every 0`), whose peaks the 5 ms ones should match, and twice more with device memory held as another process would hold it (`e2e build --leave`, through `knn_gpu::Reservation`): leaving the sampled peak plus 2% and 16 MiB free must complete, and leaving 90% of it must fail out of device memory. Under WSL2 the second completes as well, since the driver pages device memory out to the host rather than refuse it, so there the pair proves nothing and `check.json` says so; on a native Linux driver it checks the peak itself. The briefest builds can hold the IVF-PQ build's batch of vectors for less than 5 ms, so `grid/tight_peaks.py` rebuilds every float and byte input of 250,000 vectors or fewer reading the free memory as often as it can, into `tight.json`, and `fit.py` takes each build's peak as the larger of its two readings; the stage times stay those of the 5 ms run, which a busy sampler could slow. Every one of those builds follows a warm-up build, so `grid/first_builds.py` builds six inputs, from 1,000 to 1M vectors, each as its process's first build and again after a warm-up, into `first.json`: what a first build takes besides. `grid/cpu_hnsw.py` times the build a data node runs itself, Faiss's HNSW over the same float vectors, on 1 and 4 threads (k-NN's `knn.algo_param.index_thread_qty`: 4 on a node of 32 processors or more), with faiss-cpu 1.15.1. `grid/fit.py` fits a model of each quantity and scores it on the builds it left out. Builds of four inputs at m 64 to 192, whose graphs are wider than the grid's (`run_grid.py --m`), time the build further: `fit.py` fits the build's time to them as well, kept as `m-runs.json`, and leaves out their 250k-vector builds with the grid's. In WSL, in the conda environment, with LocalStack and the S3 settings as above, and faiss-cpu in a venv of its own (`$FAISS_PY`):
 
 ```sh
 cargo build --release -p knn-builder --features gpu --example e2e
 python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid/m --m 64,128,192 l2-100000x128 l2-250000x128
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid/m --m 128 l2-500000x128 l2-1000000x128
+cp target/grid/m/runs.json target/grid/m-runs.json
 python tools/grid/check_peaks.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid target/grid/check
 python tools/grid/tight_peaks.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid
 python tools/grid/first_builds.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/inputs target/grid
@@ -245,6 +249,17 @@ $FAISS_PY tools/make_inputs.py grid ~/knn-grid/cpu $CPU l2-500000x128 l2-500000x
 $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu target/grid 4 $CPU l2-500000x128 l2-500000x384 l2-500000x768
 $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu target/grid 1 $CPU l2-500000x128
 $FAISS_PY tools/grid/fit.py target/grid target/grid
+```
+
+A build of at most 50,000 vectors probes every IVF-PQ list, which the models above do not count, so it has models of its own: `--set grid-small` runs `make_inputs.py`'s `grid-small` set (1k to 50k vectors of dimension 128 to 1,536, two inputs of dimension 16, and fp16, byte and inner-product ones of 50k), `tight_peaks.py` reads their peaks again and those of six inputs at other values of m, `run_grid.py --m` times those six at m 4 to 256, and `fit.py small` fits the models to the four files, in a directory beside the grid's `fits.json`:
+
+```sh
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/small target/grid-small --set grid-small
+python tools/grid/tight_peaks.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/small target/grid-small/tight --set grid-small
+python tools/grid/tight_peaks.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/small target/grid-small/m --set grid-small --m 4,8,24,48,64,128 l2-1000x128 l2-5000x128 l2-20000x128 l2-50000x128 l2-20000x768 l2-50000x384
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/small target/grid-small/m-runs --set grid-small --m 4,8,16,24,32,48,64,80,96,128,192,256 l2-1000x128 l2-5000x128 l2-20000x128 l2-50000x128 l2-20000x768 l2-50000x384
+# as small-runs.json, small-tight.json, small-m.json and small-m-runs.json, beside fits.json:
+$FAISS_PY tools/grid/fit.py small fixtures/grid fixtures/grid
 ```
 
 The models are checked, not fitted, on byte builds: `--set grid-byte` runs `make_inputs.py`'s `grid-byte` set (100k, 250k, 500k and 1M byte vectors of dimension 128, 384 and 768), each build after a warm-up on a small byte input, and `cpu_hnsw.py` builds a byte input as k-NN builds a byte field, over `HNSW16,SQ8_direct_signed`:
@@ -257,19 +272,21 @@ $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu-byte target/grid-byte 4 $CPU l2-
 $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu-byte target/grid-byte 1 $CPU l2-500000x128-byte
 ```
 
-The binary build, NN-descent, has models of its own: `--set grid-binary` runs `make_inputs.py`'s `grid-binary` set (clustered binary vectors, 100k to 2M of 256 and 1,024 bits and 512 bits at 100k, 500k and 1M), `cpu_hnsw.py` builds a binary input as k-NN builds a binary field, `BHNSW16,Flat` from Faiss's binary index factory, and `fit.py binary` fits the models to `binary-runs.json` and `binary-cpu.json` in a directory beside the float grid's `fits.json`, whose transfer models it scores on the binary builds:
+The binary build, NN-descent, has models of its own: `--set grid-binary` runs `make_inputs.py`'s `grid-binary` set (clustered binary vectors, 100k to 2M of 256 and 1,024 bits and 512 bits at 100k, 500k and 1M), `cpu_hnsw.py` builds a binary input as k-NN builds a binary field, `BHNSW16,Flat` from Faiss's binary index factory, and `fit.py binary` fits the models to `binary-runs.json` and `binary-cpu.json`, and the build's time to builds of six inputs at m 64 to 192 as well (`binary-m-runs.json`), the 250k-vector ones left out, in a directory beside the float grid's `fits.json`, whose transfer models it scores on the binary builds:
 
 ```sh
 python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/binary target/grid-binary --set grid-binary
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/binary target/grid-binary/m --set grid-binary --m 64,128,192 hamming-100000x256-binary-clustered hamming-100000x1024-binary-clustered hamming-500000x256-binary-clustered hamming-500000x1024-binary-clustered
+python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/binary target/grid-binary/m --set grid-binary --m 128 hamming-250000x256-binary-clustered hamming-250000x1024-binary-clustered
 CPU="hamming-100000x256-binary-clustered hamming-100000x512-binary-clustered hamming-100000x1024-binary-clustered hamming-250000x256-binary-clustered hamming-250000x1024-binary-clustered"
 $FAISS_PY tools/make_inputs.py grid-binary ~/knn-grid/cpu-binary $CPU hamming-500000x256-binary-clustered hamming-500000x512-binary-clustered hamming-500000x1024-binary-clustered
 $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu-binary target/grid-binary 4 $CPU hamming-500000x256-binary-clustered hamming-500000x512-binary-clustered hamming-500000x1024-binary-clustered
 $FAISS_PY tools/grid/cpu_hnsw.py ~/knn-grid/cpu-binary target/grid-binary 1 $CPU hamming-500000x256-binary-clustered
-# as binary-runs.json and binary-cpu.json, beside fits.json:
+# as binary-runs.json, binary-m-runs.json and binary-cpu.json, beside fits.json:
 $FAISS_PY tools/grid/fit.py binary fixtures/grid fixtures/grid
 ```
 
-`fixtures/grid/` holds the RTX 4070's results and fits, the byte ones as `byte-runs.json` and `byte-cpu.json`, which `crates/knn-builder/tests/cost.rs` holds the models to, and the binary ones as `binary-runs.json`, `binary-cpu.json` and `binary-fits.json`, which it ties the binary models to.
+`fixtures/grid/` holds the RTX 4070's results and fits, those of small builds as the `small-*.json` files, the byte ones as `byte-runs.json` and `byte-cpu.json`, which `crates/knn-builder/tests/cost.rs` holds the models to, and the binary ones as `binary-runs.json`, `binary-m-runs.json`, `binary-cpu.json` and `binary-fits.json`, which it ties the binary models to.
 
 The projection a request may ask for runs on the CPU, so it needs no GPU or S3: `crates/knn-write/tests/projection_cost.rs` times it and takes its peak host memory through a counting allocator, on synthetic graphs whose clusters a search cannot leave (100,000 to 1M vectors of 128 and 768 dimensions at m 8 to 32, the vectors' clusters far apart and overlapping, and m 2 and 4 at 1M x 128; efConstruction 50 to 400 and 1 to 32 threads at 1M x m 16) and on connected graphs of 300,000 to 3M nodes, where the gate stops it. It writes `fixtures/grid/projection.json`, to which `cost.rs`'s projection model and `knn-write`'s memory bound (`projection::host_bytes`) are held. In WSL, from the repository's root, in release:
 

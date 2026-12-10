@@ -51,7 +51,7 @@ use knn_builder::{
     BuildError, Builder, DataType, GraphParams, Job, Pipeline, RecallCheck, SpaceType, Timings,
     Vectors,
 };
-use knn_gpu::{Gpu, Reservation, device_memory};
+use knn_gpu::{Cores, Gpu, Reservation, device_memory};
 use knn_store::{Cancel, Settings, Store, Transfers};
 use serde_json::{Value, json};
 
@@ -166,6 +166,14 @@ impl Builder for Unchecked {
         params: &GraphParams,
     ) -> Result<(Vec<u32>, usize), BuildError> {
         Builder::build(&mut self.0, vectors, dimension, params)
+    }
+
+    fn cores(&self) -> Cores {
+        self.0.cores()
+    }
+
+    fn workspace(&self) -> u64 {
+        self.0.workspace()
     }
 }
 

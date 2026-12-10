@@ -22,6 +22,10 @@ pub struct BuildParams {
     pub metric: Metric,
     /// IVF-PQ lists: the truncated square root of the vector count.
     pub n_lists: u32,
+    /// IVF-PQ lists each vector probes while seeding the graph: every list
+    /// up to [`Self::EXHAUSTIVE_PROBE_MAX_DOCS`] vectors, [`Self::N_PROBES`]
+    /// of them past that.
+    pub n_probes: u32,
     /// The request's m, lowered when the vector count cannot supply its
     /// degree.
     pub effective_m: u32,
@@ -35,8 +39,18 @@ pub struct BuildParams {
 impl BuildParams {
     /// The service's degree per m (`GRAPH_DEGREE_PER_M`).
     pub const GRAPH_DEGREE_PER_M: u32 = 4;
-    /// IVF-PQ lists probed per vector while seeding the graph.
+    /// IVF-PQ lists probed per vector while seeding the graph of more than
+    /// [`Self::EXHAUSTIVE_PROBE_MAX_DOCS`] vectors.
     pub const N_PROBES: u32 = 5;
+    /// The most vectors whose graph is seeded by probing every list
+    /// (the service's `EXHAUSTIVE_PROBE_MAX_DOCS`). A few lists can hold
+    /// fewer candidates than the degree where the vectors fall into them
+    /// unevenly, and cuVS then refuses the graph for "too many invalid or
+    /// duplicated neighbor nodes"; probing them all, every vector sees all
+    /// the others. The search's time grows much faster than the count, the
+    /// lists growing with it, so past this the service keeps to
+    /// [`Self::N_PROBES`].
+    pub const EXHAUSTIVE_PROBE_MAX_DOCS: u32 = 50_000;
     /// k-means iterations of the IVF-PQ build.
     pub const KMEANS_N_ITERS: u32 = 20;
     /// Share of the vectors the k-means trains on.
@@ -72,15 +86,29 @@ impl BuildParams {
             reason = "the square root of a u32 is a non-negative value below 65536"
         )]
         let n_lists = f64::from(doc_count).sqrt() as u32;
-        let effective_m = effective_m(m, doc_count, n_lists);
+        // calculate_ivf_pq_n_probes.
+        let n_probes = if doc_count <= Self::EXHAUSTIVE_PROBE_MAX_DOCS {
+            n_lists.max(1)
+        } else {
+            Self::N_PROBES
+        };
+        let effective_m = effective_m(m, doc_count, n_lists, n_probes);
         Ok(Self {
             metric,
             n_lists,
+            n_probes,
             effective_m,
             graph_degree: effective_m * Self::GRAPH_DEGREE_PER_M,
             // int(dimension / PQ_DIM_COMPRESSION_FACTOR)
             pq_dim: dimension / 4,
         })
+    }
+
+    /// Whether the search that seeds the graph probes every list, as it does
+    /// up to [`Self::EXHAUSTIVE_PROBE_MAX_DOCS`] vectors.
+    #[must_use]
+    pub const fn probes_every_list(&self) -> bool {
+        self.n_probes >= self.n_lists
     }
 }
 
@@ -130,12 +158,12 @@ impl BinaryParams {
 }
 
 /// `calculate_effective_m`: m lowered until the graph degree fits half the
-/// candidates an IVF-PQ search of `N_PROBES` lists sees, and the vector
+/// candidates an IVF-PQ search of `n_probes` lists sees, and the vector
 /// count less one; at least 1.
-fn effective_m(m: u32, doc_count: u32, n_lists: u32) -> u32 {
+fn effective_m(m: u32, doc_count: u32, n_lists: u32, n_probes: u32) -> u32 {
     let n_lists = u64::from(n_lists.max(1));
     let doc_count = u64::from(doc_count);
-    let candidates = u64::from(BuildParams::N_PROBES).min(n_lists) * doc_count / n_lists;
+    let candidates = u64::from(n_probes).min(n_lists) * doc_count / n_lists;
     let max_degree = (candidates / 2).min(doc_count - 1);
     let fitting = max_degree / u64::from(BuildParams::GRAPH_DEGREE_PER_M);
     // min(m, fitting) is at most m, a u32.
@@ -149,8 +177,8 @@ mod tests {
 
     #[test]
     fn keeps_m_for_binary_vectors() {
-        // Where the float rule lowers m (docs/params.md), binary keeps it.
-        assert_eq!(BinaryParams::new(150, 256, 16).unwrap().graph_degree, 64);
+        // Where the float rule lowers m, here to 12 and 5, binary keeps it.
+        assert_eq!(BinaryParams::new(100, 256, 16).unwrap().graph_degree, 64);
         assert_eq!(BinaryParams::new(40, 256, 16).unwrap().graph_degree, 64);
         assert_eq!(
             BinaryParams::new(1000, 8, u32::MAX).unwrap().graph_degree,
@@ -174,17 +202,33 @@ mod tests {
 
     #[test]
     fn lowers_m_for_a_small_count() {
-        // docs/params.md: 150 vectors, m = 16 give 12 lists and m = 7.
-        let params = BuildParams::new(150, 64, 16, Metric::L2).unwrap();
+        // 10 lists, all probed: a degree of at most half the 100 vectors, 50,
+        // whose quarter is 12.
+        let params = BuildParams::new(100, 64, 16, Metric::L2).unwrap();
         assert_eq!(
             (
                 params.n_lists,
+                params.n_probes,
                 params.effective_m,
                 params.graph_degree,
                 params.pq_dim
             ),
-            (12, 7, 28, 16)
+            (10, 10, 12, 48, 16)
         );
+    }
+
+    #[test]
+    fn probes_every_list_up_to_50_000_vectors() {
+        let at = |doc_count| {
+            let params = BuildParams::new(doc_count, 64, 256, Metric::L2).unwrap();
+            assert_eq!(params.probes_every_list(), doc_count <= 50_000);
+            (params.n_lists, params.n_probes, params.effective_m)
+        };
+        assert_eq!(at(1), (1, 1, 1));
+        assert_eq!(at(1_000), (31, 31, 125));
+        assert_eq!(at(50_000), (223, 223, 256));
+        // Past it 5 of the lists, whose 1,121 candidates lower m again.
+        assert_eq!(at(50_001), (223, 5, 140));
     }
 
     #[test]

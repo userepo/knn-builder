@@ -1,9 +1,9 @@
-//! Device memory after many builds, some failing inside cuVS, and after
-//! many binary ones: every build, finished or not, must give back what it
-//! took; a reservation holds what
-//! it took until dropped; and the device's shared memory a block reads as a
-//! GPU's can. Needs the `gpu` feature, a CUDA GPU and the conda environment
-//! in `environment.yml`.
+//! Device memory after many builds, some failing inside cuVS, after many
+//! binary ones, and after builds given room past the workspace: every
+//! build, finished or not, must give back what it took; a reservation
+//! holds what it took until dropped; and the device's shared memory a
+//! block reads as a GPU's can. Needs the `gpu` feature, a CUDA GPU and
+//! the conda environment in `environment.yml`.
 
 // The clippy.toml test allowances cover `#[test]` functions, not the
 // helpers beside them; in a test crate panicking is the failure mechanism
@@ -18,8 +18,8 @@
 use std::sync::Mutex;
 
 use knn_gpu::{
-    BinaryParams, BuildParams, Error, Gpu, HostVectors, Metric, Reservation, device_memory,
-    shared_memory_per_block,
+    BinaryParams, BuildParams, Capability, Error, Gpu, HostVectors, Metric, Reservation,
+    SearchPlan, device_memory, pruning_room,
 };
 
 /// Held by each test that builds or measures free device memory: cargo
@@ -161,13 +161,25 @@ fn a_reservation_holds_its_memory_until_dropped() {
 }
 
 #[test]
-fn reads_the_shared_memory_a_block_may_take() {
-    // Every GPU cuVS 26.08 runs on (compute capability 7.0 and later)
-    // lets a block opt in to more than the default 48 KiB, and none yet
-    // to 256 KiB.
-    let bytes = shared_memory_per_block().unwrap();
-    println!("{bytes} bytes of shared memory a block");
-    assert!((48 << 10..256 << 10).contains(&bytes), "{bytes}");
+fn reads_the_gpus_cores() {
+    let _gpu = GPU.lock().expect("a GPU test failed holding the lock");
+    let gpu = Gpu::new().unwrap();
+    let cores = gpu.cores();
+    println!("{cores:?}");
+    assert!(cores.count > 0);
+    assert!(cores.capability >= Capability { major: 7, minor: 0 });
+    // A quarter of the device's memory, at most 2 GiB.
+    let total = u64::try_from(device_memory().unwrap().total).unwrap();
+    assert_eq!(gpu.workspace(), (total / 4).min(SearchPlan::MOST_WORKSPACE));
+    // Every GPU cuVS 26.08 runs on (compute capability 7.0 and later) has
+    // cores of 1,024 to 2,048 threads, in 16 to 32 blocks, and lets a block
+    // opt in to more than the default 48 KiB of shared memory, none yet to
+    // 256 KiB.
+    assert!((1_024..=2_048).contains(&cores.threads));
+    assert!((16..=32).contains(&cores.blocks));
+    assert!((48 << 10..256 << 10).contains(&cores.shared_memory_per_block));
+    assert!(cores.shared_memory >= cores.shared_memory_per_block);
+    assert!(cores.reserved_per_block <= 1_024);
 }
 
 #[test]
@@ -196,6 +208,44 @@ fn binary_builds_return_their_device_memory() {
     assert!(
         after + 64 * MIB >= baseline,
         "{} MiB fewer free after 40 builds",
+        (baseline - after) / MIB
+    );
+}
+
+#[test]
+fn builds_given_room_return_their_device_memory() {
+    // A workspace of 4 MiB, short of what pruning either graph takes, so
+    // every build here adds room past it.
+    const WORKSPACE: u64 = 4 << 20;
+    let _gpu = GPU.lock().expect("a GPU test failed holding the lock");
+    let values = random_vectors(ROWS * DIM, 13);
+    let bits: Vec<u8> = random_vectors(ROWS * 8, 17)
+        .iter()
+        .flat_map(|v| v.to_le_bytes())
+        .collect();
+    let params = BuildParams::new(20_000, 64, 16, Metric::L2).unwrap();
+    let binary = BinaryParams::new(20_000, 256, 16).unwrap();
+    assert!(pruning_room(20_000, params.graph_degree, WORKSPACE) > 0);
+    assert!(pruning_room(20_000, binary.graph_degree, WORKSPACE) > 0);
+    let mut gpu = Gpu::with_workspace(WORKSPACE).unwrap();
+    gpu.build(HostVectors::F32(&values), DIM, &params).unwrap();
+    gpu.build_binary(&bits, 256, &binary).unwrap();
+    let baseline = free_device_memory();
+    for _ in 0..30 {
+        gpu.build(HostVectors::F32(&values), DIM, &params).unwrap();
+        gpu.build_binary(&bits, 256, &binary).unwrap();
+    }
+    let after = free_device_memory();
+    println!(
+        "30 builds and 30 binary ones with room; free device memory {} MiB before, {} MiB after",
+        baseline / MIB,
+        after / MIB
+    );
+    // Each build's graph alone is 5 MiB on the device, so a leak per
+    // build would lose some 300 MiB over 60.
+    assert!(
+        after + 64 * MIB >= baseline,
+        "{} MiB fewer free after 60 builds",
         (baseline - after) / MIB
     );
 }

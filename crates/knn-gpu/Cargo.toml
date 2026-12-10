@@ -31,6 +31,10 @@ name = "cagra_build"
 required-features = ["gpu"]
 
 [[test]]
+name = "kept_gpu"
+required-features = ["gpu"]
+
+[[test]]
 name = "leak"
 required-features = ["gpu"]
 

@@ -27,6 +27,11 @@ Commands:
       SERVICE_DIR/<name>/run-<k>.faiss: extract, write from
       INPUTS_DIR/<name>, and compare bytes. Exits non-zero on any
       difference.
+
+write and check hold the graph to the degree the request gives. With
+--five-lists, that is the degree of a service up to ea7db9f, which probed 5
+IVF-PQ lists at every size and so lowered m for more small inputs: the
+committed service files and the api-snapshot image's builds.
 """
 
 import json
@@ -59,17 +64,20 @@ def load_input(input_dir):
     return meta, np.ascontiguousarray(vectors), ids
 
 
-def graph_degree(meta):
+def graph_degree(meta, five_lists):
     """The degree the service builds with (docs/params.md): m x 4, with m
-    lowered for small inputs (index_builder_utils.py, calculate_ivf_pq_n_lists
-    and calculate_effective_m, with n_probes = 5). Binary vectors keep m,
-    and cuVS lowers the degree to the vector count less one where it is
-    more; level 0 then holds its even part, as copyTo's M = degree / 2."""
+    lowered for small inputs (index_builder_utils.py,
+    calculate_ivf_pq_n_lists, calculate_ivf_pq_n_probes and
+    calculate_effective_m); with `five_lists`, as it lowered m while it
+    probed 5 lists at every size. Binary vectors keep m, and cuVS lowers the
+    degree to the vector count less one where it is more; level 0 then holds
+    its even part, as copyTo's M = degree / 2."""
     n = meta["doc_count"]
     if meta["data_type"] == "binary":
         return min(meta["m"] * 4, n - 1) // 2 * 2
     n_lists = max(int(math.sqrt(n)), 1)
-    candidates = min(5, n_lists) * n // n_lists
+    n_probes = 5 if five_lists or n > 50_000 else n_lists
+    candidates = min(n_probes, n_lists) * n // n_lists
     max_degree = min(candidates // 2, n - 1)
     return max(1, min(meta["m"], max_degree // 4)) * 4
 
@@ -80,7 +88,6 @@ def build(graph, vectors, ids, meta):
     the input's input.json."""
     n, degree = graph.shape
     assert n == meta["doc_count"], (n, meta["doc_count"])
-    assert degree == graph_degree(meta), f"graph degree {degree}, the request gives {graph_degree(meta)}"
     d = meta["dimension"]
     metric = METRIC[meta["space_type"]]
     numeric = NUMERIC[meta["data_type"]]
@@ -164,7 +171,6 @@ def build_binary(graph, vectors, ids, meta):
     GpuIndexBinaryCagra::copyTo as rvib's patch 0001 has it."""
     n, degree = graph.shape
     assert n == meta["doc_count"], (n, meta["doc_count"])
-    assert degree == graph_degree(meta), f"graph degree {degree}, the request gives {graph_degree(meta)}"
     d = meta["dimension"]
 
     cpu = faiss.IndexBinaryHNSWCagra()
@@ -269,9 +275,11 @@ def float_graph(index_path):
     return degree, offsets, neighbors, cpu.ntotal
 
 
-def write_from(graph_dir, input_dir, out):
+def write_from(graph_dir, input_dir, out, five_lists):
     shape = json.loads((graph_dir / "graph.json").read_text())
     meta, vectors, ids = load_input(input_dir)
+    expected = graph_degree(meta, five_lists)
+    assert shape["degree"] == expected, f"graph degree {shape['degree']}, the request gives {expected}"
     graph = np.frombuffer((graph_dir / "graph.u32").read_bytes(), dtype="<u4").reshape(
         shape["rows"], shape["degree"]
     )
@@ -279,7 +287,7 @@ def write_from(graph_dir, input_dir, out):
     write(make(graph, vectors, ids, meta), out, meta["skip_stored_vectors"])
 
 
-def check(service_dir, inputs):
+def check(service_dir, inputs, five_lists):
     failed = False
     # <name>.faiss (the committed fixtures) or <name>/run-<k>.faiss (a
     # baseline run's output directory).
@@ -289,7 +297,7 @@ def check(service_dir, inputs):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = pathlib.Path(tmp)
             extract(service, tmp)
-            write_from(tmp, inputs / name, tmp / "oracle.faiss")
+            write_from(tmp, inputs / name, tmp / "oracle.faiss", five_lists)
             ours, theirs = (tmp / "oracle.faiss").read_bytes(), service.read_bytes()
         label = service.relative_to(service_dir)
         if ours == theirs:
@@ -302,13 +310,15 @@ def check(service_dir, inputs):
 
 
 def main():
-    cmd, *args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--five-lists"]
+    five_lists = len(args) < len(sys.argv) - 1
+    cmd, *args = args
     if cmd == "extract":
         print(json.dumps(extract(pathlib.Path(args[0]), pathlib.Path(args[1]))))
     elif cmd == "write":
-        write_from(*map(pathlib.Path, args))
+        write_from(*map(pathlib.Path, args), five_lists)
     elif cmd == "check":
-        check(*map(pathlib.Path, args))
+        check(*map(pathlib.Path, args), five_lists)
     else:
         sys.exit(__doc__)
 
