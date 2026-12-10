@@ -160,6 +160,7 @@ docker compose -f tools/cluster/docker-compose.yml up -d
 EXTRACT="python ../knn-inspect/tools/extract_opensearch.py --remote --dim 64 --container knn-builder-cluster-opensearch --builder-container knn-builder-cluster-builder --localstack http://localhost:4567"
 $EXTRACT --out target/cluster/float --spaces l2
 $EXTRACT --count 2000 --out target/cluster/float --spaces cosinesimil innerproduct
+$EXTRACT --out target/cluster/float-500 --spaces cosinesimil innerproduct
 $EXTRACT --out target/cluster/half-float --encoding half-float --spaces l2
 $EXTRACT --count 2000 --out target/cluster/half-float --encoding half-float --spaces cosinesimil
 $EXTRACT --out target/cluster/on-disk --encoding on-disk --spaces l2
@@ -173,7 +174,7 @@ for f in target/cluster/*/*/*.faiss ../knn-inspect/fixtures/opensearch-3.9.0-rem
 docker compose -f tools/cluster/docker-compose.yml down -v
 ```
 
-Where the fixtures hold the same segment built by the upstream service (float `l2` and `cosinesimil`, half_float `l2`, on-disk `l2`, byte `l2`, binary `hamming`), knn-builder's file has its layout and its size. On a run of 2026-10-29 it also had its recall@10 on 200 of its own vectors (1.0, 0.9995, 1.0, 0.984, 1.0 and 1.0; 0.9995 for byte `innerproduct`, 1.0 for 2,000 binary vectors), and each byte and binary index found every one of 20 of its own vectors among its 10 nearest when searched; the GPU build is not deterministic, so another run's recall can differ in its last digits. On that run cuVS refused a CAGRA build of a small inner-product or cosine set, 500 random vectors, as it did for the upstream service when those fixtures were built, and the node then built the segment itself; 2,000 built. Both services now probe every list of so small a segment (`docs/params.md`); knn-gpu's own builds of 500 such vectors succeed, and the cluster run was not repeated.
+Where the fixtures hold the same segment built by the upstream service (float `l2` and `cosinesimil`, half_float `l2`, on-disk `l2`, byte `l2`, binary `hamming`), knn-builder's file has its layout and its size. On a run of 2026-10-29 it also had its recall@10 on 200 of its own vectors (1.0, 0.9995, 1.0, 0.984, 1.0 and 1.0; 0.9995 for byte `innerproduct`, 1.0 for 2,000 binary vectors), and each byte and binary index found every one of 20 of its own vectors among its 10 nearest when searched; the GPU build is not deterministic, so another run's recall can differ in its last digits. On that run cuVS refused a CAGRA build of a small inner-product or cosine set, 500 random vectors, as it did for the upstream service when those fixtures were built, and the node then built the segment itself; 2,000 built. Both services now probe every list of so small a segment (`docs/params.md`), and on a run of 2026-12-10, at 1.6.0, the 500-vector cosine and inner-product sets built on knn-builder too (`float-500` above), with recall@10 1.0 on both; every file of that run scanned clean, with recall@10 1.0 but on-disk `l2`'s 0.984, as before.
 
 ## Burst
 

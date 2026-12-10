@@ -42,5 +42,10 @@ services:
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - AWS_DEFAULT_REGION=us-east-1
+    # The client creates its bucket first thing; LocalStack's own health
+    # check holds it until S3 answers, where a started container may not.
     depends_on:
-      - knn-builder
+      localstack:
+        condition: service_healthy
+      knn-builder:
+        condition: service_started
