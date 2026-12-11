@@ -32,12 +32,18 @@ LARGEST = 250_000
 
 
 def cases(sets):
-    """Every build of `sets` of LARGEST vectors or fewer."""
+    """Every build of `sets` of LARGEST vectors or fewer; the rest are
+    named on stderr as skipped."""
     out = []
+    skipped = []
     for which in sets:
         for name in run_grid.grid_names(which):
             if int(name.split("-")[1].split("x")[0]) <= LARGEST:
                 out.append((which, name))
+            else:
+                skipped.append(name)
+    if skipped:
+        print(f"skipping past {LARGEST:,} vectors: {', '.join(skipped)}", file=sys.stderr)
     return out
 
 
