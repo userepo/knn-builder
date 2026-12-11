@@ -27,31 +27,31 @@
   }
  },
  "device_peak_bytes": {
-  "model": "max(fits.json's phases, n pq_dim + the largest chunk's buffer, lookup tables and selection + search phase)",
+  "model": "max(fits.json's phases, the IVF-PQ index and lists + the search plan's most + search phase)",
   "search_phase": {
-   "1": 15838760.06683917,
-   "d": 50895.07099248442,
-   "queries lists": 20.616833286847395,
-   "rows k": 31.208974327673786
+   "d": 5784.410308536342,
+   "queries": 1989.4706242209672,
+   "queries lists": 6.56318219449372,
+   "unfused": 4626345.783297174
   },
-  "fitted_to": 49,
+  "fitted_to": 78,
   "train": {
    "points": 46,
-   "median_abs": 0.0144,
-   "max_abs": 9.8796,
-   "most_under": -0.0241
+   "median_abs": 0.0073,
+   "max_abs": 0.0786,
+   "most_under": -0.0786
   },
   "held_out": {
    "points": 8,
-   "median_abs": 0.005,
-   "max_abs": 0.543,
-   "most_under": -0.0054
+   "median_abs": 0.0026,
+   "max_abs": 0.0066,
+   "most_under": -0.0066
   },
   "other_m": {
    "points": 36,
-   "median_abs": 0.0124,
-   "max_abs": 4.4398,
-   "most_under": -0.0226
+   "median_abs": 0.009,
+   "max_abs": 0.1763,
+   "most_under": -0.0731
   }
  }
 }

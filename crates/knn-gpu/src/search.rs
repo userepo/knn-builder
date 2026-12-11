@@ -24,7 +24,8 @@
 //! the search takes: the room holds it as well, for a float build here
 //! and for a binary one in [`pruning_room`].
 
-use crate::cores::{coresidency, subspaces};
+use crate::cores::coresidency;
+use crate::ivf_pq::rotated_dimension;
 use crate::{BuildParams, Cores, Kernel};
 
 /// The vectors of a float build, as the search that seeds its graph reads
@@ -64,6 +65,11 @@ pub struct SearchPlan {
     /// room, in bytes: at most that workspace, and all of it where the
     /// room is used to the byte.
     pub taken: u64,
+    /// The most the search takes of the workspace with its room, in bytes,
+    /// with the lists it probes holding as many vectors as
+    /// [`SearchPlan::chunks`] counts: its rows' arrays, an outer batch's
+    /// and the most a chunk takes.
+    pub expected: u64,
     /// The bytes of the rows' arrays cuVS takes from device memory outside
     /// the workspace, where the workspace does not hold them once; none
     /// otherwise.
@@ -145,6 +151,7 @@ impl SearchPlan {
                     chunks: search.chunks(cores, limit)?,
                     added_workspace: room,
                     taken: peak.max(pruning),
+                    expected,
                     outside_workspace: planned.outside,
                     uneven_lists: peak.saturating_sub(expected),
                 });
@@ -297,7 +304,6 @@ impl Search {
         let vectors = u64::from(dataset.rows);
         let lists = params.n_lists.max(1);
         let probes = params.n_probes.min(lists);
-        let subspaces = u64::from(subspaces(params.pq_dim, dataset.dimension));
         let sampled = if probes >= lists {
             vectors
         } else {
@@ -318,7 +324,7 @@ impl Search {
                 BuildParams::REFINEMENT_RATE,
             ),
             top_k: (u64::from(params.graph_degree) + 1).min(u64::from(dataset.rows)),
-            rotated: u64::from(dataset.dimension).div_ceil(subspaces) * subspaces,
+            rotated: rotated_dimension(params.pq_dim, dataset.dimension),
             extended: (u64::from(dataset.dimension) + 1).next_multiple_of(8),
             samples: sampled.next_multiple_of(SAMPLES_UNIT),
         })

@@ -8,7 +8,8 @@ cost tests take a build's peak as the larger of its two readings; the
 grid's stage times stay those of its 5 ms run, which a busy sampler could
 slow.
 
-Writes OUT/tight.json: each build's input, m and peak. In WSL, in the conda
+Writes OUT/tight.json: each build's input, m and peak; and OUT/runs.json:
+each build's whole record, as run_grid.py's. In WSL, in the conda
 environment, with LocalStack and the S3 settings as for run_grid.py:
 
   python tools/grid/tight_peaks.py E2E INPUTS OUT [--set SET] [--m M,M] [NAME ...]
@@ -55,6 +56,7 @@ def main():
     if unknown:
         sys.exit(f"not among the builds of {', '.join(sets)}: {', '.join(unknown)}")
     results = []
+    records = []
     for which, name in builds:
         if names and name not in names:
             continue
@@ -73,12 +75,14 @@ def main():
                 for r in json.loads((target / "runs.json").read_text())
                 if r["input"] == name and r["shape"]["m"] == m
             )
+            records.append(record)
             results.append({"input": name, "m": m, "peak_bytes": record["device"]["peak_bytes"]})
             print(json.dumps(results[-1]), flush=True)
         run_grid.run(e2e, "drop", run_grid.BUCKET, name)
         shutil.rmtree(inputs / name)
     out.mkdir(parents=True, exist_ok=True)
     (out / "tight.json").write_bytes((json.dumps(results, indent=1) + "\n").encode())
+    (out / "runs.json").write_bytes((json.dumps(records, indent=2) + "\n").encode())
 
 
 if __name__ == "__main__":

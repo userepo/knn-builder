@@ -28,6 +28,7 @@ WARM_UP = {
     "grid": "l2-10000x128",
     "grid-byte": "l2-10000x128-byte",
     "grid-small": "l2-10000x128",
+    "grid-wide": "l2-10000x128",
     "grid-binary": "hamming-10000x256-binary-clustered",
 }
 MS = (16, 32)

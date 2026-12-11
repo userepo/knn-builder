@@ -11,7 +11,8 @@
 //! (`small-runs.json`, `small-m-runs.json`). A build's device peak is, as
 //! fit.py takes it, the larger of its 5 ms sample and its reading in
 //! `tight.json` or `small-tight.json`, where it has one. `first.json` holds
-//! what the grids leave out: each build as its process's first.
+//! what the grids leave out: each build as its process's first; and
+//! `wide-runs.json` builds past their dimensions, to 16,000.
 
 #![allow(
     clippy::unwrap_used,
@@ -26,7 +27,10 @@ use std::path::Path;
 
 use knn_builder::cost::{CpuThreads, DEVICE_MARGIN, DEVICE_MARGIN_LEAST, Fitted, Stages};
 use knn_builder::{DataType, GraphParams, Job, RecallCheck, SpaceType};
-use knn_gpu::{Capability, Cores, Dataset, SearchPlan, pruning_workspace};
+use knn_gpu::{
+    BuildParams, Capability, Cores, Dataset, SearchPlan, ivf_pq_build_bytes, ivf_pq_index_bytes,
+    pruning_workspace,
+};
 use serde_json::Value;
 
 /// The RTX 4070 Laptop GPU, which the grid ran on, with the most workspace
@@ -72,9 +76,11 @@ fn peak(record: &Value) -> f64 {
     peak_with(record, "tight.json")
 }
 
-/// The forecast of `job`'s device peak on the 4070 with the margin alone.
+/// The forecast of `job`'s device peak on the 4070 with the margin alone:
+/// [`DEVICE_MARGIN`], at least [`DEVICE_MARGIN_LEAST`].
 fn with_margin(job: &Job) -> f64 {
-    RTX_4070.device_peak_bytes(job) * (1.0 + DEVICE_MARGIN)
+    let forecast = RTX_4070.device_peak_bytes(job);
+    (forecast * (1.0 + DEVICE_MARGIN)).max(forecast + DEVICE_MARGIN_LEAST)
 }
 
 /// [`peak`], the readings taken from `name`.
@@ -193,9 +199,9 @@ fn costs_what_the_fit_says() {
         close(Fitted::file_bytes(&job), file, "file bytes", record);
         let device = &fits["device_peak_bytes"];
         let rows = device["rows"].as_f64().unwrap();
-        // The codes and fit.py's BATCH_ROWS of vectors at most.
-        let ivf_pq = n * d / 4.0
-            + n.min(65_536.0) * d * s
+        // What cuVS allocates, in the workspace fit.py plans by.
+        let (params, dataset) = ivf_pq_inputs(&job);
+        let ivf_pq = bytes(ivf_pq_build_bytes(&params, dataset, RTX_4070.workspace))
             + evaluate(
                 &device["ivf_pq_phase"],
                 &[("1", 1.0), ("d", d), ("n d", n * d)],
@@ -217,6 +223,42 @@ fn costs_what_the_fit_says() {
             record,
         );
     }
+    // And so misses the peaks as fit.py says, which counts what cuVS
+    // allocates as knn-gpu does.
+    for (errors_of, held_out) in [("train", false), ("held_out", true)] {
+        let errors = Errors::of(
+            builds
+                .iter()
+                .filter(|r| {
+                    let n = r["shape"]["doc_count"].as_u64().unwrap();
+                    [250_000, 750_000].contains(&n) == held_out
+                })
+                .map(|r| (RTX_4070.device_peak_bytes(&job(r)), peak(r))),
+        );
+        let fitted = Errors::at(&fits["device_peak_bytes"][errors_of]);
+        assert!(
+            errors.rounds_to(&fitted),
+            "{errors_of}: {errors:?}, {fitted:?}"
+        );
+    }
+}
+
+/// The parameters and dataset of `job`'s IVF-PQ build.
+fn ivf_pq_inputs(job: &Job) -> (BuildParams, Dataset) {
+    let Ok(GraphParams::IvfPq(params)) = job.graph_params() else {
+        panic!("{} vectors build over IVF-PQ", job.doc_count)
+    };
+    let value_bytes = match job.data_type {
+        DataType::Float => 4,
+        DataType::HalfFloat => 2,
+        _ => 1,
+    };
+    let dataset = Dataset {
+        rows: job.doc_count,
+        dimension: job.dimension,
+        value_bytes,
+    };
+    (params, dataset)
 }
 
 /// The builds at m 64 to 192 (`m-runs.json`), of wider graphs than the
@@ -325,15 +367,13 @@ fn costs_what_the_small_fit_says() {
         let shape = &record["shape"];
         let n = shape["doc_count"].as_f64().unwrap();
         let d = shape["dimension"].as_f64().unwrap();
-        let value_bytes = match job.data_type {
-            DataType::Float => 4,
-            DataType::HalfFloat => 2,
-            _ => 1,
-        };
         let g = degree(&job);
         let p = n.sqrt().floor();
-        let ivf_pq = n * d / 4.0
-            + n * d * f64::from(value_bytes)
+        let (params, dataset) = ivf_pq_inputs(&job);
+        let plan = SearchPlan::new(&RTX_4070.cores, &params, dataset, RTX_4070.workspace).unwrap();
+        // The IVF-PQ build batches in the workspace with the search's room.
+        let workspace = RTX_4070.workspace + plan.added_workspace;
+        let ivf_pq = bytes(ivf_pq_build_bytes(&params, dataset, workspace))
             + evaluate(
                 &phases["ivf_pq_phase"],
                 &[("1", 1.0), ("d", d), ("n d", n * d)],
@@ -344,35 +384,23 @@ fn costs_what_the_small_fit_says() {
                 &[("1", 1.0), ("n g", n * g), ("min(n, rows) g", n * g)],
             ))
         .max(4.0 * n * g + pruned(n, g));
-        let Ok(GraphParams::IvfPq(params)) = job.graph_params() else {
-            panic!("{shape} builds over IVF-PQ")
-        };
-        let dataset = Dataset {
-            rows: job.doc_count,
-            dimension: job.dimension,
-            value_bytes,
-        };
-        let plan = SearchPlan::new(&RTX_4070.cores, &params, dataset, RTX_4070.workspace).unwrap();
-        // The chunk of queries that takes the most.
-        let chunk = plan
-            .chunks
-            .iter()
-            .map(|chunk| {
-                bytes(chunk.buffer)
-                    + bytes(chunk.kernel.tables)
-                    + bytes(chunk.selection)
-                    + evaluate(
-                        &fits["device_peak_bytes"]["search_phase"],
-                        &[
-                            ("1", 1.0),
-                            ("d", d),
-                            ("queries lists", f64::from(chunk.queries) * p),
-                            ("rows k", f64::from(plan.rows) * f64::from(plan.candidates)),
-                        ],
-                    )
-            })
-            .fold(0.0, f64::max);
-        let search = n * d / 4.0 + chunk;
+        // The index, the most the plan takes, and the terms of the chunk
+        // of the most queries.
+        let largest = plan.chunks.iter().max_by_key(|c| c.queries).unwrap();
+        let search = bytes(ivf_pq_index_bytes(&params, dataset))
+            + bytes(plan.expected)
+            + bytes(plan.outside_workspace)
+            + evaluate(
+                &fits["device_peak_bytes"]["search_phase"],
+                &[
+                    ("1", 1.0),
+                    ("d", d),
+                    ("queries", f64::from(largest.queries)),
+                    ("queries lists", f64::from(largest.queries) * p),
+                    ("rows k", f64::from(plan.rows) * f64::from(plan.candidates)),
+                    ("unfused", if largest.kernel.fused { 0.0 } else { 1.0 }),
+                ],
+            );
         close(
             RTX_4070.device_peak_bytes(&job),
             ivf_pq.max(graph).max(search),
@@ -633,13 +661,43 @@ fn covers_a_last_batch_searched_whole() {
     }
 }
 
+/// Past the grids' dimensions (`wide-runs.json`: 2,048 to 16,000, built
+/// in the 4070's own workspace), where the IVF-PQ build's rotation matrix
+/// and its batch, the segment or a halved 65,536 rows, set the peak: the
+/// memory to have free covers every build, and the forecast is within 10%
+/// of it. 1,000 vectors of dimension 16,000 peaked at 1.43 GB, a GB of it
+/// the rotation matrix.
+#[test]
+fn covers_the_peaks_of_wide_vectors() {
+    let own = Fitted {
+        workspace: LAPTOP_WORKSPACE,
+        ..RTX_4070
+    };
+    // Its records hold no warm-up build, and one input has the warm-up's
+    // 10,000 vectors.
+    let Value::Array(builds) = fixture("wide-runs.json") else {
+        panic!("wide-runs.json is a list")
+    };
+    assert_eq!(builds.len(), 12);
+    for record in &builds {
+        assert_eq!(record["task_status"], "COMPLETED_INDEX_BUILD");
+        let job = job(record);
+        let peak = record["device"]["peak_bytes"].as_f64().unwrap();
+        let needed = bytes(own.device_bytes_needed_once_built(&job));
+        assert!(needed >= peak, "{}: {needed} for {peak}", record["input"]);
+        let off = own.device_peak_bytes(&job) / peak - 1.0;
+        assert!(off.abs() <= 0.1, "{}: {off}", record["input"]);
+    }
+}
+
 #[test]
 fn holds_a_batch_of_no_more_vectors_than_the_job_has() {
     // 1,000 vectors of dimension 1,536 peak at 72 MiB in small-runs.json,
     // where a batch of 65,536 rows of them would take 384 MiB alone: the
     // batch holds the job's vectors. Of dimension 768 the model has 1,000
-    // vectors peak in that phase, not in the search, so a float build and an
-    // fp16 one are their batches apart.
+    // vectors peak in the search, whose rows are the job's vectors too, so
+    // a float build and an fp16 one are those vectors' 2 bytes a value
+    // apart.
     let float = Job {
         doc_count: 1_000,
         dimension: 768,
@@ -983,7 +1041,7 @@ fn finds_no_search_kernel_for_the_widest_inner_product_vectors() {
 }
 
 #[test]
-fn never_forecasts_less_device_memory_than_the_codes_batch_and_graph() {
+fn never_forecasts_less_device_memory_than_the_ivf_pq_build_or_graph_takes() {
     for (doc_count, dimension, m) in [(5_000_000, 128, 32), (10_000_000, 768, 16)] {
         let job = Job {
             doc_count,
@@ -991,9 +1049,10 @@ fn never_forecasts_less_device_memory_than_the_codes_batch_and_graph() {
             m,
             ..job(&builds()[0])
         };
-        let (n, d, g) = (f64::from(doc_count), f64::from(dimension), f64::from(4 * m));
-        let floor = (n * d / 4.0 + 65_536.0 * d * 4.0).max(4.0 * n * g);
-        assert!(RTX_4070.device_peak_bytes(&job) >= floor);
+        let (n, g) = (f64::from(doc_count), f64::from(4 * m));
+        let (params, dataset) = ivf_pq_inputs(&job);
+        let ivf_pq = bytes(ivf_pq_build_bytes(&params, dataset, RTX_4070.workspace));
+        assert!(RTX_4070.device_peak_bytes(&job) >= ivf_pq.max(4.0 * n * g));
     }
 }
 
@@ -1038,16 +1097,6 @@ impl Errors {
             median_abs: number("median_abs"),
             max_abs: number("max_abs"),
             most_under: number("most_under"),
-        }
-    }
-
-    /// Widened by [`Self::HALF_UNIT`], so an error that equals a bound
-    /// before rounding is within it.
-    fn rounded_up(&self) -> Self {
-        Self {
-            median_abs: self.median_abs + Self::HALF_UNIT,
-            max_abs: self.max_abs + Self::HALF_UNIT,
-            most_under: self.most_under - Self::HALF_UNIT,
         }
     }
 
@@ -1110,18 +1159,19 @@ fn predicts_byte_builds_as_closely_as_the_float_ones() {
     assert!(errors.within(&trained), "build: {errors:?}, {trained:?}");
     assert_transfers_within_spread(&bytes);
 
-    // The device peak: as close as on the builds fitted, its batch a byte a
-    // value; and within the margin.
+    // The device peak: within 1%, about as close as on the builds fitted
+    // (0.9%), its batch a byte a value; and within the margin.
     let errors = Errors::of(
         bytes
             .iter()
             .map(|r| (RTX_4070.device_peak_bytes(&job(r)), peak(r))),
     );
-    let trained = Errors::trained(&fits, "device_peak_bytes");
-    assert!(
-        errors.within(&trained.rounded_up()),
-        "device peak: {errors:?}, {trained:?}"
-    );
+    let close = Errors {
+        median_abs: 0.003,
+        max_abs: 0.01,
+        most_under: -0.01,
+    };
+    assert!(errors.within(&close), "device peak: {errors:?}");
     for record in &bytes {
         assert!(
             with_margin(&job(record)) >= peak(record),

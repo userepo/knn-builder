@@ -5,10 +5,11 @@
 //! `tools/grid/fit.py`). The times are the forecast's starting point, which
 //! completed jobs then correct. The sizes should hold on any GPU of 8 GB or
 //! more running the same cuVS: its graph optimization batches a fixed
-//! number of rows; its IVF-PQ search batches by the workspace, a quarter of
-//! the device's memory capped at 2 GiB (`knn_gpu::Gpu`), and the search is
-//! planned in the GPU's own ([`Fitted::workspace`]), which on an 8 GB GPU
-//! like the 4070 is a little under the cap and halves some batches sooner;
+//! number of rows; its IVF-PQ build and search batch by the workspace, a
+//! quarter of the device's memory capped at 2 GiB (`knn_gpu::Gpu`), and
+//! both are planned in the GPU's own ([`Fitted::workspace`]), which on an
+//! 8 GB GPU like the 4070 is a little under the cap and halves some
+//! batches sooner;
 //! and what the search takes besides, which grows with the GPU's cores (its
 //! lookup tables where shared memory does not hold them, and its
 //! selection's buffers), is counted for the cores it has
@@ -33,7 +34,7 @@
 //! them different (with `small-m-runs.json`), is about n p d over its p =
 //! sqrt(n) lists, a lookup table for each vector and list: within 8% at the
 //! median, though one build of 0.7 s took four times what the model says.
-//! At its device peak the search takes part as well, fitted to the 49
+//! At its device peak the search takes part as well, fitted to the 78
 //! builds at m 4 to 128 that peak in it (with `small-m.json`): its buffer
 //! holds the distances of up to 4,096 vectors at a time, 475 MB of them for
 //! 50,000 vectors at m 16 and 820 MB at m 32, or 410 MB where cuVS halves
@@ -102,7 +103,10 @@
 
 use std::num::NonZeroUsize;
 
-use knn_gpu::{BuildParams, Cores, Dataset, SearchChunk, SearchPlan, pruning_workspace};
+use knn_gpu::{
+    BuildParams, Cores, Dataset, SearchChunk, SearchPlan, ivf_pq_build_bytes, ivf_pq_index_bytes,
+    pruning_workspace,
+};
 
 use crate::{DataType, GraphParams, Job};
 
@@ -329,14 +333,15 @@ fn searches_slowly(chunk: &SearchChunk) -> bool {
 /// known.
 const FEW_VECTORS: f64 = 2_700.0;
 
-/// The most vectors the IVF-PQ build holds on the device at once, in their
-/// own type, as it reads them from host memory. Where a float build and an
-/// fp16 one of the same shape both peak in that phase, they peak exactly
-/// this many rows of d values times the 2 bytes between them apart
-/// (`fixtures/grid/runs.json`). Builds of fewer vectors hold them all: 1,000
-/// vectors of dimension 1,536 peak at 72 MiB, where 65,536 rows of them
-/// would take 384 MiB (`fixtures/grid/small-runs.json`).
-const BATCH_ROWS: f64 = 65_536.0;
+/// `bytes` as the models count them.
+fn as_f64(bytes: u64) -> f64 {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "bytes of a few GB, exact in f64"
+    )]
+    let bytes = bytes as f64;
+    bytes
+}
 
 /// What a process's first build takes of the device besides a later one:
 /// cuVS loads its kernels and creates its library handles then, and keeps
@@ -501,10 +506,15 @@ impl Fitted {
     }
 
     /// The device memory the build takes at its peak, in bytes: the largest
-    /// of three phases. The IVF-PQ build takes the PQ codes, `pq_dim` bytes
-    /// a vector, a batch of at most 65,536 vectors in their own type, which
-    /// the build reads from host memory a batch at a time, and buffers of
-    /// about 530 KB a dimension. The graph's optimization takes the graph,
+    /// of three phases. The IVF-PQ build takes what cuVS allocates for it
+    /// ([`ivf_pq_build_bytes`]), in the workspace with the room the search
+    /// adds: the rotation matrix, 4 d^2 bytes for a dimension that is a
+    /// multiple of 4, and the larger of the k-means' training set and the
+    /// encoding of the vectors, their codes and ids with a batch of up to
+    /// 65,536 of them, which the build reads from host memory a batch at a
+    /// time, in their own type, as floats and rotated, halved until it fits
+    /// the workspace; and as fitted, 1.3 KB a dimension and 0.018 bytes a
+    /// value more. The graph's optimization takes the graph,
     /// 4 g bytes a vector, and a buffer of g ids over at most 500,000 rows,
     /// as fitted, and at least the batches cuVS prunes the graph in
     /// ([`pruning_workspace`]): 262,144 rows, two at once past that many
@@ -513,20 +523,23 @@ impl Fitted {
     /// and binary, that peaks in the graph phase peaked 0.3 to 7.2 MB past
     /// that floor, which the least margin covers
     /// ([`DEVICE_MARGIN_LEAST`]).
-    /// The IVF-PQ search between them, as cuVS batches it on this GPU's
-    /// cores, takes the codes and the chunk of queries that takes the most:
-    /// its buffer of candidates, the lookup tables the cores keep in device
-    /// memory and its selection's buffers, with terms for its queries'
-    /// lists and the rows' candidates. Where the search probes 5 lists, it
-    /// counts them as holding twice an even share of the vectors;
+    /// The IVF-PQ search between them takes the index the build made
+    /// ([`ivf_pq_index_bytes`]) and the most its batches take of the
+    /// workspace as cuVS plans them on this GPU's cores
+    /// ([`SearchPlan::expected`]): its rows' arrays, an outer batch's
+    /// queries and the chunk of queries that takes the most, with its
+    /// buffer of candidates, the lookup tables the cores keep in device
+    /// memory and its selection's buffers; and as fitted, terms for the
+    /// dimension, the largest chunk's queries and their lists, and a
+    /// selection the kernel leaves to a pass of its own. Where the search
+    /// probes 5 lists, it counts them as holding twice an even share of
+    /// the vectors;
     /// [`Fitted::device_bytes_needed_once_built`] counts what the largest
-    /// can hold. The dataset is never on the device whole. The codes, the
-    /// batch, the graph and the chunk's buffers and tables are floors the
-    /// fitted terms only add to. The search is the peak of many builds that
-    /// probe every list, which its terms were fitted to, and of some past
-    /// 50,000 vectors, of small dimension or with large tables. Below
-    /// 100,000 vectors the first two phases are over-estimates, by up to
-    /// eleven times at 1,000 vectors of dimension 1,536. For a binary
+    /// can hold. The dataset is never on the device whole. What cuVS
+    /// allocates and the graph are floors the fitted terms only add to. The
+    /// search is the peak of many builds that probe every list, which its
+    /// terms were fitted to, and of some past 50,000 vectors, of small
+    /// dimension or with large tables. For a binary
     /// build, the dataset and the larger of NN-descent's phase (a copy of
     /// the dataset and its graph) and the graph's optimization (the graph
     /// and a buffer of g ids over at most 520,000 rows, at least the
@@ -551,51 +564,46 @@ impl Fitted {
                 .max(4.0 * n * g + pruning(job));
             return dataset + nn_descent.max(graph);
         }
-        let codes = n * x.ivf_pq.map_or(0.0, |params| f64::from(params.pq_dim));
-        let ivf_pq = codes
-            + n.min(BATCH_ROWS) * d * x.s
-            + 530_468.456_779_138_1 * d
-            + 0.035_995_253_966_641_88 * n * d;
+        let inputs = search_inputs(job);
+        let plan = self.search_plan(job);
+        // The IVF-PQ build batches in the workspace with the room the search
+        // adds to it.
+        let room = plan.as_ref().map_or(0, |plan| plan.added_workspace);
+        let ivf_pq = inputs.map_or(0.0, |(params, dataset)| {
+            as_f64(ivf_pq_build_bytes(
+                &params,
+                dataset,
+                self.workspace.saturating_add(room),
+            ))
+        }) + 1_255.430_138_504_841_1 * d
+            + 0.017_921_858_775_233_19 * n * d;
         let graph = (4.0 * n * g
             + 0.060_478_834_177_069_97 * n * g
             + 4.198_149_930_919_303 * n.min(500_000.0) * g)
             .max(4.0 * n * g + pruning(job));
         let peak = ivf_pq.max(graph);
-        let (Some(params), Some(plan)) = (x.ivf_pq, self.search_plan(job)) else {
+        let (Some((params, dataset)), Some(plan)) = (inputs, plan) else {
             return peak;
         };
-        let probes = f64::from(params.n_probes);
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "bytes of a few GB, exact in f64"
-        )]
-        let uneven = match lists {
-            ProbedLists::Expected => 0.0,
-            ProbedLists::Largest => plan.uneven_lists as f64,
+        // The chunk of the most queries: the only one, or a full batch's.
+        let Some(largest) = plan.chunks.iter().max_by_key(|chunk| chunk.queries) else {
+            return peak;
         };
-        let chunk = plan
-            .chunks
-            .iter()
-            .map(|chunk| {
-                #[expect(
-                    clippy::cast_precision_loss,
-                    reason = "bytes of a few GB, exact in f64"
-                )]
-                let [buffer, tables, selection] =
-                    [chunk.buffer, chunk.kernel.tables, chunk.selection].map(|bytes| bytes as f64);
-                buffer
-                    + tables
-                    + selection
-                    + 20.616_833_286_847_395 * f64::from(chunk.queries) * probes
-            })
-            .fold(0.0, f64::max);
+        let uneven = match lists {
+            ProbedLists::Expected => 0,
+            ProbedLists::Largest => plan.uneven_lists,
+        };
+        let queries = f64::from(largest.queries);
+        let unfused = if largest.kernel.fused { 0.0 } else { 1.0 };
         peak.max(
-            codes
-                + chunk
-                + uneven
-                + 15_838_760.066_839_17
-                + 50_895.070_992_484_42 * d
-                + 31.208_974_327_673_786 * f64::from(plan.rows) * f64::from(plan.candidates),
+            as_f64(ivf_pq_index_bytes(&params, dataset))
+                + as_f64(plan.expected)
+                + as_f64(plan.outside_workspace)
+                + as_f64(uneven)
+                + 5_784.410_308_536_342 * d
+                + 1_989.470_624_220_967_2 * queries
+                + 6.563_182_194_493_72 * queries * f64::from(params.n_probes)
+                + 4_626_345.783_297_174 * unfused,
         )
     }
 
@@ -690,12 +698,18 @@ impl Fitted {
 
 /// The share of what a build is modeled to take of device memory at most
 /// that is kept free besides. The models are under by at most 0.8% on their
-/// grids (float, fp16 and byte), 1.2% (binary) and 2.4% (at most 50,000
-/// vectors, m 4 to 128); the margin stays the 6% it was when the float
-/// model was under by up to 2.7%, for GPUs and sizes no grid has measured,
-/// and for allocations a measurement can miss, as the 5 ms samples missed
-/// the briefest builds' peaks (`fixtures/grid/tight.json`). For a small
-/// build the margin is at least [`DEVICE_MARGIN_LEAST`].
+/// grids (float, fp16 and byte) and 1.2% (binary). On builds of at most
+/// 50,000 vectors, m 4 to 256, they are under by at most 7.8 MB and 7.9%
+/// (4.3 MB of 55 MB): at most 6.4 MB where they forecast less than 200
+/// MB, and at most 2.2% from there, where 6% is more than
+/// [`DEVICE_MARGIN_LEAST`]. Past the grids' dimensions, on
+/// 12 builds of dimension 2,048 to 16,000 (`fixtures/grid/wide-runs.json`),
+/// they are under by at most 1.8%, 59 MB of 3.3 GB at 42,000 vectors of
+/// dimension 16,000. The margin stays the 6% it was when the float model
+/// was under by up to 2.7%, for GPUs and sizes no grid has measured, and
+/// for allocations a measurement can miss, as the 5 ms samples missed the
+/// briefest builds' peaks (`fixtures/grid/tight.json`). For a small build
+/// the margin is at least [`DEVICE_MARGIN_LEAST`].
 pub const DEVICE_MARGIN: f64 = 0.06;
 
 /// The least margin kept free past what a build is modeled to take, in
@@ -703,8 +717,12 @@ pub const DEVICE_MARGIN: f64 = 0.06;
 /// measured took 0.3 to 7.2 MB past them, and past 6% on two small builds
 /// outside the grids: 262,145 vectors of dimension 8 at m 4, whose 51.4
 /// MB counted and 6% asked 54.5 MB, peaked past that, and 300,000 at m 2
-/// peaked past the 29.2 MB asked.
-pub const DEVICE_MARGIN_LEAST: f64 = 8_000_000.0;
+/// peaked past the 29.2 MB asked. The builds of at most 50,000 vectors
+/// that are forecast less than 200 MB peaked up to 6.4 MB past the
+/// forecast (`fixtures/grid/small-runs.json`, `small-m.json`,
+/// `small-m-runs.json`), and a peak is read in steps of 2 MiB: 12 MB keep
+/// at least 5.6 MB past each of them.
+pub const DEVICE_MARGIN_LEAST: f64 = 12_000_000.0;
 
 #[cfg(test)]
 pub(crate) mod tests {

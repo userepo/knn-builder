@@ -42,14 +42,16 @@ at m 32 is; its build takes 5.2 times what it takes at m 16 at 1M vectors.
 The `n^1.5 d, slow search` term is gated on that measured case.
 
 The device peak is the larger of two phases: the IVF-PQ build and search
-(the PQ codes, n d / 4 bytes, a batch of at most BATCH_ROWS of the vectors
-in their own type, which the build reads from host memory a batch at a
-time, and buffers that grow with d, fitted) and the graph's optimization
-(the graph, n g 4 bytes, and a buffer of g ids for at most a fixed number
-of rows). The dataset is never on the device whole. What must be on the
-device is a floor the fit adds to: the codes and the batch in the first
-phase, the finished graph in the second, so no job is forecast to take
-less than those, however far past the grid it is. A build's peak is the
+(what cuVS allocates for the build, ivf_floor: the rotation matrix and
+codebooks, and the larger of the k-means' training set and the encoding,
+the lists with a batch of at most BATCH_ROWS of the vectors, which the
+build reads from host memory a batch at a time, in their own type, as
+floats and rotated; and terms in d and n d, fitted) and the graph's
+optimization (the graph, n g 4 bytes, and a buffer of g ids for at most a
+fixed number of rows). The dataset is never on the device whole. What must
+be on the device is a floor the fit adds to: what cuVS allocates in the
+first phase, the finished graph in the second, so no job is forecast to
+take less than those, however far past the grid it is. A build's peak is the
 larger of its 5 ms sample and, where RUNS_DIR/tight.json has one
 (tight_peaks.py), its reading as often as the free memory can be read,
 which the briefest builds need.
@@ -135,22 +137,85 @@ OBSERVED = {
 }
 
 
-# The most rows of vectors the IVF-PQ build holds on the device at once, in
-# their own type: where a float build and an fp16 one of the same shape both
-# peak in that phase, they peak exactly this many rows of d values times the
-# 2 bytes between them apart (48 MiB at d 384, 96 MiB at d 768). A build of
-# fewer vectors holds them all: 1,000 of dimension 1,536 peak at 72 MiB in
-# small-runs.json, where 65,536 rows of them would take 384 MiB.
+# The most rows of vectors the IVF-PQ build encodes at once
+# (kReasonableMaxBatchSize): where a float build and an fp16 one of the same
+# shape both peak in that phase, they peak exactly this many rows of d
+# values times the 2 bytes between them apart (48 MiB at d 384, 96 MiB at
+# d 768). A build of fewer vectors encodes them all at once, and one whose
+# batch would not fit the workspace halves it (ivf_batch_rows).
 BATCH_ROWS = 65_536
+# The fewest rows cuVS halves the batch to.
+FEWEST_BATCH_ROWS = 128
+
+
+def rotation_dim(d):
+    """The width cuVS rotates a vector to: its subspaces times their
+    length, at least d."""
+    sub = subspaces(d // 4, d)
+    return -(-d // sub) * sub
+
+
+def ivf_batch_rows(n, d, s, workspace):
+    """The rows cuVS encodes at a time: at most BATCH_ROWS, halved until
+    their buffers fit the workspace. A row takes its values in their own
+    type, read from host memory, the same as floats and rotated, and an id.
+    Where the workspace would hold the n vectors in their own type with
+    their codes, ids and labels, it holds the labels too, and the rows fit
+    what is left. Where not even FEWEST_BATCH_ROWS fit, it encodes the
+    vectors, at most BATCH_ROWS, in device memory outside the workspace."""
+    row = d * s + 4 * (d + rotation_dim(d)) + 8
+    free = workspace if n * (d * s + d // 4 + 12) > workspace else workspace - 4 * n
+    rows = min(n, BATCH_ROWS)
+    while row * rows > free and rows > FEWEST_BATCH_ROWS:
+        rows //= 2
+    if row * rows > free:
+        return min(n, BATCH_ROWS)
+    return rows
+
+
+def trainset_rows(n):
+    """The vectors cuVS trains the IVF-PQ lists on: a tenth of them, at
+    least one a list, taken as every so-many."""
+    lists = int(math.sqrt(n))
+    ratio = max(1, n // max(int(0.1 * n), lists))
+    return n // ratio
 
 
 def ivf_phase(n, d, s, g, cap):
     return {"1": 1.0, "d": float(d), "n d": n * d}
 
 
-def ivf_floor(n, d, s, g):
-    # The PQ codes, pq_dim = d / 4 bytes a vector at 8 bits, and the batch.
-    return n * d / 4 + min(n, BATCH_ROWS) * d * s
+# The codes a PQ codebook holds (2^pq_bits), each of a subspace's length in
+# floats.
+CODEBOOK = 256
+
+
+def index_floor(d):
+    """What the IVF-PQ index holds from its construction on: its rotation
+    matrix and codebooks."""
+    rot = rotation_dim(d)
+    return 4 * rot * d + 4 * CODEBOOK * rot
+
+
+def lists_floor(n, d):
+    """What the IVF-PQ index's lists hold of n vectors: their PQ codes,
+    pq_dim bytes a vector at 8 bits, and ids, 8 bytes each."""
+    return n * (d // 4 + 8)
+
+
+def ivf_floor(n, d, s, g, workspace=None):
+    """What the IVF-PQ build must hold at once, in `workspace` (the most a
+    build plans by when absent): its index's rotation and codebooks, and
+    either the k-means' training set, as floats and, while converting it,
+    in its own type, or the lists, the vectors' labels and a batch's
+    buffers."""
+    workspace = WORKSPACE if workspace is None else workspace
+    rot = rotation_dim(d)
+    train = trainset_rows(n)
+    training = train * d * (4 if s == 4 else 4 + s)
+    rows = ivf_batch_rows(n, d, s, workspace)
+    encoding = lists_floor(n, d) + 4 * n + rows * (d * s + 4 * (d + rot))
+    return index_floor(d) + max(training, encoding)
 
 
 def graph_phase(n, d, s, g, cap):
@@ -259,11 +324,10 @@ def device_fit(train, cap):
     """The two-phase device model for one row cap: the phases' models and
     their squared relative error on `train`."""
     over = [r["device"]["peak_bytes"] for r in train]
-    # Start from the phases' rough sizes (the IVF-PQ buffer about 128k
-    # rows of d floats, the graph's buffer as large as the graph), then
-    # alternate.
+    # Start from the phases' rough sizes (the IVF-PQ build's floor, the
+    # graph's buffer as large as the graph), then alternate.
     phase = [
-        int(2 * graph_floor(*shape) > ivf_floor(*shape) + 4 * shape[1] * 131_072)
+        int(2 * graph_floor(*shape) > ivf_floor(*shape))
         for shape in map(shape_of, train)
     ]
     models = [{}, {}]
@@ -304,7 +368,8 @@ def device(train, held):
     near = [c for e, _, c in fitted if e <= error * 1.01]
     ys = lambda rs: [r["device"]["peak_bytes"] for r in rs]  # noqa: E731
     return {
-        "model": f"max(n d / 4 + min(n, {BATCH_ROWS}) d s + IVF-PQ phase, 4 n g + graph phase)",
+        "model": "max(rotation and codebooks + max(training set, lists + labels + batch)"
+        " + IVF-PQ phase, 4 n g + graph phase)",
         "ivf_pq_phase": models[0],
         "graph_phase": models[1],
         "rows": cap,
@@ -576,7 +641,7 @@ ROOM_STEP = 1 << 20
 
 Kernel = collections.namedtuple("Kernel", "fused tables")
 Chunk = collections.namedtuple("Chunk", "queries fused tables buffer selection")
-Plan = collections.namedtuple("Plan", "rows candidates probes chunks added")
+Plan = collections.namedtuple("Plan", "rows candidates probes chunks added peak")
 
 
 def round_up(x, unit):
@@ -874,39 +939,44 @@ def search_plan(n, d, m, metric, s, workspace=WORKSPACE):
             return None
         rows, chunks, peak = planned
         if peak <= workspace + added:
-            return Plan(rows, k, probes, chunks, added)
+            return Plan(rows, k, probes, chunks, added, peak)
         added = round_up(peak - workspace, ROOM_STEP)
 
 
 def searched(name, shape):
-    """The PQ codes and the search plan of a grid build."""
+    """The search plan of a grid build."""
     n, d, s, g = shape
     metric = "ip" if name.startswith("ip-") else "l2"
-    return n * (d // 4), search_plan(n, d, g // 4, metric, s)
+    return search_plan(n, d, g // 4, metric, s)
 
 
-def chunk_floor(chunk):
-    """What a chunk takes that the plan counts: its buffer, lookup tables
-    and selection."""
-    return chunk.buffer + chunk.tables + chunk.selection
+def search_floor(shape, plan):
+    """What the search must hold at its most: the IVF-PQ index, its lists
+    and the most the plan takes of the workspace."""
+    n, d, _, _ = shape
+    return index_floor(d) + lists_floor(n, d) + plan.peak
 
 
-def search_phase(d, plan, chunk):
+def search_phase(d, plan):
+    """The search's fitted terms, by its largest chunk: its queries and
+    their lists, and whether its kernel leaves the selection of the
+    candidates to a pass of its own, which takes a few MB more than the
+    plan counts."""
+    largest = max(plan.chunks, key=lambda chunk: chunk.queries)
     return {
         "1": 1.0,
         "d": float(d),
-        "queries lists": float(chunk.queries * plan.probes),
+        "queries": float(largest.queries),
+        "queries lists": float(largest.queries * plan.probes),
         "rows k": float(plan.rows * plan.candidates),
+        "unfused": 0.0 if largest.fused else 1.0,
     }
 
 
 def search_peak(model, name, shape):
-    """The search's device peak: the codes and the largest chunk's."""
-    codes, plan = searched(name, shape)
-    d = shape[1]
-    return codes + max(
-        chunk_floor(chunk) + predict(model, search_phase(d, plan, chunk)) for chunk in plan.chunks
-    )
+    """The search's device peak: its floor and fitted terms."""
+    plan = searched(name, shape)
+    return search_floor(shape, plan) + predict(model, search_phase(shape[1], plan))
 
 
 def other_m_peaks(records):
@@ -922,10 +992,11 @@ def other_m_peaks(records):
 def small_main(runs_dir, out):
     """The models of a build of at most 50,000 vectors, fitted to the
     grid-small builds less the 35,000-vector ones, and scored on those: its
-    seconds, and the device memory its search takes, the PQ codes and the
-    buffer, lookup tables and selection of its largest chunk of queries
-    (search_plan) plus fitted terms. The build's peak is the larger of that
-    and of the two phases of fits.json. The memory is fitted to small-m.json's
+    seconds, and the device memory its search takes, the IVF-PQ index and
+    the most its batches take of the workspace (search_floor, by
+    search_plan) plus fitted terms. The build's peak is the larger of that
+    and of the two phases of fits.json, the IVF-PQ build's in the workspace
+    with the search's room. The memory is fitted to small-m.json's
     builds as well: six of those inputs at m 4 to 128. The seconds are fitted
     to small-m-runs.json's as well: the same six at m 4 to 256, none of them
     of the 35,000 vectors left out."""
@@ -962,9 +1033,12 @@ def small_main(runs_dir, out):
 
     device_fits = json.loads((runs_dir / "fits.json").read_text())["device_peak_bytes"]
 
-    def other(n, d, s, g):
-        ivf_pq = n * d / 4 + n * d * s + predict(
-            device_fits["ivf_pq_phase"], {"1": 1.0, "d": d, "n d": n * d}
+    def other(name, shape):
+        # The IVF-PQ build batches in the workspace with its search's room.
+        n, d, s, g = shape
+        workspace = WORKSPACE + searched(name, shape).added
+        ivf_pq = ivf_floor(n, d, s, g, workspace) + predict(
+            device_fits["ivf_pq_phase"], ivf_phase(n, d, s, g, None)
         )
         graph = n * g * 4 + predict(
             device_fits["graph_phase"], {"1": 1.0, "n g": n * g, "min(n, rows) g": n * g}
@@ -980,45 +1054,23 @@ def small_main(runs_dir, out):
     other_m = other_m_peaks(json.loads((runs_dir / "small-m.json").read_text()))
     fitted_m = [build for build in other_m if build[1][0] != SMALL_HELD_OUT]
     held_m = [build for build in other_m if build[1][0] == SMALL_HELD_OUT]
-    mine = [build for build in peaks(train) + fitted_m if build[2] > 1.1 * other(*build[1])]
+    mine = [build for build in peaks(train) + fitted_m if build[2] > 1.1 * other(*build[:2])]
     plans = [searched(name, shape) for name, shape, _ in mine]
-    # A build's search peaks in its largest chunk, which the fitted terms
-    # can change where it has two: the chunks taken anew after each fit
-    # until none changes.
-    model, taken = {}, None
-    for _ in range(20):
-        largest = [
-            max(
-                plan.chunks,
-                key=lambda c, d=shape[1], plan=plan: chunk_floor(c)
-                + predict(model, search_phase(d, plan, c)),
-            )
-            for (_, shape, _), (_, plan) in zip(mine, plans)
-        ]
-        if largest == taken:
-            break
-        taken = largest
-        model = fit(
-            [
-                search_phase(shape[1], plan, c)
-                for (_, shape, _), (_, plan), c in zip(mine, plans, taken)
-            ],
-            [
-                peak - codes - chunk_floor(c)
-                for (_, _, peak), (codes, _), c in zip(mine, plans, taken)
-            ],
-            [peak for _, _, peak in mine],
-        )
+    model = fit(
+        [search_phase(shape[1], plan) for (_, shape, _), plan in zip(mine, plans)],
+        [peak - search_floor(shape, plan) for (_, shape, peak), plan in zip(mine, plans)],
+        [peak for _, _, peak in mine],
+    )
 
     def score(builds):
         predicted = [
-            max(other(*shape), search_peak(model, name, shape)) for name, shape, _ in builds
+            max(other(name, shape), search_peak(model, name, shape)) for name, shape, _ in builds
         ]
         return errors(predicted, [peak for _, _, peak in builds])
 
     fits["device_peak_bytes"] = {
-        "model": "max(fits.json's phases, n pq_dim + the largest chunk's buffer, lookup tables"
-        " and selection + search phase)",
+        "model": "max(fits.json's phases, the IVF-PQ index and lists + the search plan's most"
+        " + search phase)",
         "search_phase": model,
         "fitted_to": len(mine),
         "train": score(peaks(train)),

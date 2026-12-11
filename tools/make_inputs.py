@@ -37,6 +37,10 @@ Usage: python make_inputs.py SET OUT_DIR [NAME...], SET one of
               dimension 16, and fp16, byte and inner-product ones of 50k,
               for fitting the models of the builds that probe every IVF-PQ
               list (not committed), and the grid's input to warm up with
+  grid-wide   1k to 200k vectors of dimension 2,048 to 16,000, one fp16
+              and one byte, for checking the device model past the grids'
+              dimensions (not committed), and the grid's input to warm up
+              with
   binary        the committed binary fixtures (fixtures/binary/inputs),
                 in the hamming space, of 1,000 vectors and the two small
                 counts the service builds without lowering m
@@ -197,6 +201,24 @@ SETS = {
         "l2-50000x768-fp16": (6025, 50_000, 768, "l2", "half_float", "<f2", False),
         "l2-50000x768-byte": (6026, 50_000, 768, "l2", "byte", "<i1", False),
         "ip-50000x768": (6027, 50_000, 768, "innerproduct", "float", "<f4", False),
+    },
+    "grid-wide": {
+        # Dimensions past the grids', where the IVF-PQ build's batch is the
+        # segment or is halved to fit the workspace; 4,099 is not a multiple
+        # of 4, so its rotation is wider than its dimension.
+        "l2-10000x128": (2000, 10_000, 128, "l2", "float", "<f4", False),
+        "l2-1000x4096": (7001, 1_000, 4096, "l2", "float", "<f4", False),
+        "l2-1000x16000": (7002, 1_000, 16000, "l2", "float", "<f4", False),
+        "l2-2000x10140": (7003, 2_000, 10140, "l2", "float", "<f4", False),
+        "l2-5000x4099": (7004, 5_000, 4099, "l2", "float", "<f4", False),
+        "l2-10000x8192": (7005, 10_000, 8192, "l2", "float", "<f4", False),
+        "l2-20000x2048": (7006, 20_000, 2048, "l2", "float", "<f4", False),
+        "l2-20000x8192-fp16": (7007, 20_000, 8192, "l2", "half_float", "<f2", False),
+        "l2-20000x8192-byte": (7008, 20_000, 8192, "l2", "byte", "<i1", False),
+        "l2-42000x16000": (7009, 42_000, 16000, "l2", "float", "<f4", False),
+        "l2-50000x4096": (7010, 50_000, 4096, "l2", "float", "<f4", False),
+        "l2-100000x4096": (7011, 100_000, 4096, "l2", "float", "<f4", False),
+        "l2-200000x2048": (7012, 200_000, 2048, "l2", "float", "<f4", False),
     },
     "binary": {
         "hamming-1000x256-binary": (4000, 1000, 256, "hamming", "binary", "<u1", False),

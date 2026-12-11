@@ -18,6 +18,7 @@ pub mod fp16;
     reason = "the FFI with the C++ shim over cuVS; every block carries a SAFETY comment"
 )]
 mod gpu;
+mod ivf_pq;
 mod params;
 mod search;
 
@@ -25,5 +26,6 @@ pub use cores::{Capability, Cores, Kernel};
 pub use error::Error;
 #[cfg(feature = "gpu")]
 pub use gpu::{DeviceMemory, Gpu, Graph, HostVectors, Reservation, device_memory};
+pub use ivf_pq::{ivf_pq_batch_rows, ivf_pq_build_bytes, ivf_pq_index_bytes};
 pub use params::{BinaryParams, BuildParams, Metric};
 pub use search::{Dataset, SearchChunk, SearchPlan, pruning_room, pruning_workspace};

@@ -80,10 +80,10 @@
   }
  },
  "device_peak_bytes": {
-  "model": "max(n d / 4 + min(n, 65536) d s + IVF-PQ phase, 4 n g + graph phase)",
+  "model": "max(rotation and codebooks + max(training set, lists + labels + batch) + IVF-PQ phase, 4 n g + graph phase)",
   "ivf_pq_phase": {
-   "d": 530468.4567791381,
-   "n d": 0.03599525396664188
+   "d": 1255.4301385048411,
+   "n d": 0.01792185877523319
   },
   "graph_phase": {
    "n g": 0.06047883417706997,
@@ -96,13 +96,13 @@
   ],
   "train": {
    "points": 40,
-   "median_abs": 0.0031,
-   "max_abs": 0.0081,
+   "median_abs": 0.0026,
+   "max_abs": 0.009,
    "most_under": -0.0077
   },
   "held_out": {
    "points": 18,
-   "median_abs": 0.0014,
+   "median_abs": 0.0029,
    "max_abs": 0.0064,
    "most_under": -0.0064
   }

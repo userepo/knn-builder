@@ -263,6 +263,13 @@ python tools/grid/run_grid.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/
 $FAISS_PY tools/grid/fit.py small fixtures/grid fixtures/grid
 ```
 
+The device model is checked, not fitted, past the grids' dimensions: `--set grid-wide` runs `make_inputs.py`'s `grid-wide` set (1k to 200k vectors of dimension 2,048 to 16,000, where the IVF-PQ build's rotation matrix, 4 d^2 bytes, and its batch, the segment's vectors or a halved 65,536, set its peak) at m 16, reading the free memory as often as it can, and `knn-builder`'s cost tests hold the model to the builds' peaks:
+
+```sh
+python tools/grid/tight_peaks.py $CARGO_TARGET_DIR/release/examples/e2e ~/knn-grid/wide target/grid-wide --set grid-wide --m 16
+cp target/grid-wide/runs.json fixtures/grid/wide-runs.json
+```
+
 The models are checked, not fitted, on byte builds: `--set grid-byte` runs `make_inputs.py`'s `grid-byte` set (100k, 250k, 500k and 1M byte vectors of dimension 128, 384 and 768), each build after a warm-up on a small byte input, and `cpu_hnsw.py` builds a byte input as k-NN builds a byte field, over `HNSW16,SQ8_direct_signed`:
 
 ```sh

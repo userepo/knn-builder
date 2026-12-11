@@ -107,7 +107,9 @@ def download(url, path, expected):
     if not path.exists():
         part = path.with_suffix(path.suffix + ".part")
         print(f"fetching {url}", flush=True)
-        with urllib.request.urlopen(url) as resp, part.open("wb") as out:
+        # ann-benchmarks.com answers 403 to urllib's own User-Agent.
+        request = urllib.request.Request(url, headers={"User-Agent": "knn-builder-datasets"})
+        with urllib.request.urlopen(request) as resp, part.open("wb") as out:
             shutil.copyfileobj(resp, out, length=16 << 20)
         part.rename(path)
     digest = sha256(path)
