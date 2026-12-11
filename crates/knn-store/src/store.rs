@@ -85,14 +85,28 @@ pub enum PayloadSigning {
 }
 
 impl Settings {
-    /// Reads `S3_ENDPOINT_URL` and `AWS_DEFAULT_REGION`; an empty value
-    /// counts as unset.
+    /// Reads `S3_ENDPOINT_URL` and `AWS_DEFAULT_REGION` without the
+    /// spaces or line ends around them, and a value left empty counts as
+    /// unset. The SDK takes neither an endpoint nor a region with them,
+    /// and a value written to a file often ends in a newline. Without
+    /// `S3_ENDPOINT_URL`, a region of nothing but spaces still fails
+    /// unless `AWS_REGION` is set: the SDK's region chain then reads
+    /// `AWS_DEFAULT_REGION` itself, untrimmed.
     #[must_use]
     pub fn from_env() -> Self {
-        let var = |name| env::var(name).ok().filter(|value| !value.is_empty());
+        Self::from_vars(|name| env::var(name).ok())
+    }
+
+    /// [`Settings::from_env`] on the variables `var` gives, by name.
+    fn from_vars(var: impl Fn(&str) -> Option<String>) -> Self {
+        let value = |name| {
+            var(name)
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty())
+        };
         Self {
-            endpoint_url: var("S3_ENDPOINT_URL"),
-            region: var("AWS_DEFAULT_REGION"),
+            endpoint_url: value("S3_ENDPOINT_URL"),
+            region: value("AWS_DEFAULT_REGION"),
             payload_signing: PayloadSigning::default(),
         }
     }
@@ -186,7 +200,7 @@ impl Payload {
             PayloadSigning::Never => Self::Unsigned,
             PayloadSigning::ByEndpoint => {
                 let plain = endpoint
-                    .and_then(|url| url.trim_start().get(..PLAIN.len()))
+                    .and_then(|url| url.get(..PLAIN.len()))
                     .is_some_and(|scheme| scheme.eq_ignore_ascii_case(PLAIN));
                 if plain { Self::Signed } else { Self::Unsigned }
             }
@@ -657,6 +671,38 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_variables_without_their_spaces() {
+        let read = |endpoint: &str, region: &str| {
+            let (endpoint, region) = (endpoint.to_owned(), region.to_owned());
+            Settings::from_vars(move |name| match name {
+                "S3_ENDPOINT_URL" => Some(endpoint.clone()),
+                "AWS_DEFAULT_REGION" => Some(region.clone()),
+                _ => None,
+            })
+        };
+        for (endpoint, region) in [
+            ("http://localhost:4566", "us-west-2"),
+            (" http://localhost:4566", " us-west-2"),
+            ("http://localhost:4566 ", "us-west-2 "),
+            ("http://localhost:4566\n", "us-west-2\r\n"),
+            ("\thttp://localhost:4566\t", "\tus-west-2\t"),
+        ] {
+            let settings = read(endpoint, region);
+            assert_eq!(
+                settings.endpoint_url.as_deref(),
+                Some("http://localhost:4566"),
+                "{endpoint:?}"
+            );
+            assert_eq!(settings.region.as_deref(), Some("us-west-2"), "{region:?}");
+        }
+        // Empty, or nothing but spaces: unset, as when absent.
+        for blank in ["", " ", "\n", " \t\r\n"] {
+            assert_eq!(read(blank, blank), Settings::default(), "{blank:?}");
+        }
+        assert_eq!(Settings::from_vars(|_| None), Settings::default());
+    }
+
+    #[test]
     fn signs_bodies_over_plain_http_alone() {
         let left = |url| Payload::of(PayloadSigning::ByEndpoint, url);
         assert_eq!(left(None), Payload::Unsigned);
@@ -669,12 +715,7 @@ mod tests {
         ] {
             assert_eq!(left(Some(url)), Payload::Unsigned, "{url}");
         }
-        for url in [
-            "http://localhost:4566",
-            "HTTP://localhost:4566",
-            "http://",
-            " http://localhost:4566",
-        ] {
+        for url in ["http://localhost:4566", "HTTP://localhost:4566", "http://"] {
             assert_eq!(left(Some(url)), Payload::Signed, "{url}");
         }
         // Told to, it signs or not whatever the endpoint.
